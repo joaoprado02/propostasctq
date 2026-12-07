@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Proposta · Conteq Soluções Contábeis</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{ color-scheme: light; --yellow:#FFFC00; --black:#020202; --mist:#F6F6F4; --muted:#666666; }
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;height:100%}
+body{font-family:"Poppins",system-ui,sans-serif;background:var(--mist);color:var(--black)}
+#frame{border:none;width:100%;height:100%;display:block;background:var(--mist)}
+.aviso{min-height:100%;display:flex;align-items:center;justify-content:center;padding:28px}
+.aviso .box{background:#fff;border-radius:14px;padding:34px;max-width:420px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.12)}
+.aviso .logomark{width:40px;height:40px;margin-bottom:16px}
+.aviso h1{font-size:1.2rem;margin:0 0 8px}
+.aviso p{color:var(--muted);font-size:.93rem;line-height:1.6;margin:0}
+</style>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script src="proposta-doc.js"></script>
+</head>
+<body>
+<div class="aviso" id="aviso">
+  <div class="box">
+    <svg class="logomark" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <circle cx="50" cy="50" r="48" fill="#FFFC00"/>
+      <polygon points="2,50 86,18 86,82" fill="#020202"/>
+    </svg>
+    <h1 id="avisoTitulo">Carregando proposta…</h1>
+    <p id="avisoTexto">Um instante.</p>
+  </div>
+</div>
+<iframe id="frame" style="display:none" title="Proposta"></iframe>
+
+<script>
+var db = null;
+var token = null;
+var proposta = null;
+
+function aviso(titulo, texto){
+  document.getElementById("aviso").style.display = "flex";
+  document.getElementById("frame").style.display = "none";
+  document.getElementById("avisoTitulo").textContent = titulo;
+  document.getElementById("avisoTexto").textContent = texto;
+}
+
+/* chamado de dentro do documento da proposta quando o cliente aceita */
+window.conteqRegistrarAceite = function(dados){
+  var frame = document.getElementById("frame").contentWindow;
+  if(!db || !token){
+    frame.conteqAceiteFalhou("Não foi possível registrar o aceite agora. Entre em contato com a Conteq.");
+    return;
+  }
+  db.collection("public_proposals").doc(token).update({
+    aceite: {
+      nome: dados.nome || "",
+      em: dados.em || new Date().toISOString()
+    },
+    aceiteEm: dados.em || new Date().toISOString()
+  }).then(function(){
+    frame.conteqAceiteConfirmado(dados.texto);
+  }).catch(function(e){
+    console.error("aceite", e);
+    if(e && e.code === "permission-denied"){
+      frame.conteqAceiteFalhou("Esta proposta já foi aceita ou não está mais aberta para aceite.");
+    } else {
+      frame.conteqAceiteFalhou("Não foi possível registrar o aceite. Verifique sua conexão e tente de novo.");
+    }
+  });
+};
+
+(function(){
+  if(typeof firebase === "undefined"){
+    aviso("Sem conexão", "Não foi possível carregar a proposta. Verifique sua internet e recarregue a página.");
+    return;
+  }
+  var params = new URLSearchParams(location.search);
+  token = params.get("p");
+  if(!token){
+    aviso("Link incompleto", "Este endereço não aponta para nenhuma proposta. Confira o link que você recebeu.");
+    return;
+  }
+  firebase.initializeApp(window.FIREBASE_CONFIG);
+  db = firebase.firestore();
+  db.collection("public_proposals").doc(token).get().then(function(snap){
+    if(!snap.exists){
+      aviso("Proposta não encontrada", "Este link pode ter expirado ou sido substituído. Peça um novo link à Conteq.");
+      return;
+    }
+    proposta = snap.data().proposta;
+    if(snap.data().aceite) proposta.aceite = snap.data().aceite;
+    var html = buildProposalHTML(proposta);
+    var frame = document.getElementById("frame");
+    frame.srcdoc = html;
+    frame.style.display = "block";
+    document.getElementById("aviso").style.display = "none";
+    document.title = "Proposta · " + (proposta.clienteSnapshot && proposta.clienteSnapshot.nome ? proposta.clienteSnapshot.nome : "Conteq");
+  }).catch(function(e){
+    console.error("carregar proposta", e);
+    aviso("Não foi possível abrir", "Houve um erro ao carregar esta proposta. Tente novamente em instantes ou peça um novo link à Conteq.");
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,73 @@
+rules_version = '2';
+
+// Conteq CRM — regras de segurança do Firestore
+// Cole este conteúdo em: Console do Firebase > Firestore Database > Regras > Publicar
+//
+// Princípio: estar logado NÃO basta. A pessoa só enxerga qualquer coisa
+// se existir um documento users/{uid} com ativo == true. Criar uma conta
+// por fora não dá acesso a nada.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function perfil() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+    function logado() {
+      return request.auth != null;
+    }
+    function autorizado() {
+      return logado()
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && perfil().ativo == true;
+    }
+    function admin() {
+      return autorizado() && perfil().role == 'admin';
+    }
+
+    // ---- usuários: cada um lê o próprio perfil; só admin lê todos e escreve ----
+    match /users/{uid} {
+      allow get: if logado() && (request.auth.uid == uid || admin());
+      allow list: if admin();
+      allow create, update, delete: if admin();
+    }
+
+    // ---- clientes: equipe cria e edita; só admin exclui ----
+    match /clients/{id} {
+      allow read: if autorizado();
+      allow create, update: if autorizado();
+      allow delete: if admin();
+    }
+
+    // ---- biblioteca de serviços: todos leem, só admin altera ----
+    match /services/{id} {
+      allow read: if autorizado();
+      allow create, update, delete: if admin();
+    }
+
+    // ---- propostas: equipe cria e edita; só admin exclui ----
+    match /proposals/{id} {
+      allow read: if autorizado();
+      allow create, update: if autorizado();
+      allow delete: if admin();
+    }
+
+    // ---- propostas publicadas por link ----
+    // Qualquer pessoa com o link lê. O aceite pode ser gravado uma única vez,
+    // por quem tem o link, e só pode tocar nos campos do aceite.
+    match /public_proposals/{token} {
+      allow read: if true;
+      allow create, delete: if autorizado();
+      allow update: if autorizado()
+        || (
+          !resource.data.keys().hasAny(['aceite'])
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['aceite', 'aceiteEm'])
+        );
+    }
+
+    // ---- nada mais é acessível ----
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

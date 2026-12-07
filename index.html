@@ -1,0 +1,2241 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Conteq · Painel de Propostas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme: light;
+  /* Paleta oficial Conteq (Manual de Identidade Visual) */
+  --yellow:#FFFC00; --yellow-2:#FFFD76; --yellow-3:#FFFE9D; --yellow-4:#FFFEC4; --yellow-5:#FFFFEB;
+  --black:#020202; --gray-900:#141414; --gray-800:#292929; --gray-700:#3D3D3D; --gray-600:#666666;
+  --gray-500:#878787; --gray-400:#949494; --gray-300:#ADADAD; --gray-200:#C7C7C7; --gray-100:#D3D3D3;
+  --white:#FFFFFF;
+  /* papéis dos tokens acima nos componentes do app */
+  --ink:var(--black); --muted:var(--gray-600); --paper:var(--white); --mist:#F6F6F4; --line:var(--gray-100);
+  --accent-soft:var(--yellow-5);
+  --danger:#8A3B2E; --success:#2F6B4A; --success-soft:#E4EEE8; --warn-soft:var(--yellow-5);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  font-family:"Poppins",system-ui,sans-serif;color:var(--ink);background:var(--mist);
+  min-height:100vh;display:flex;
+}
+h1,h2,h3,h4{font-family:"Poppins",sans-serif;font-weight:700;color:var(--black);margin:0}
+button{font-family:inherit;cursor:pointer}
+input,select,textarea{font-family:inherit;font-size:.95rem;color:var(--ink)}
+input:not([type=checkbox]):not([type=radio]),select,textarea{background:var(--paper)}
+
+/* ===== Sidebar ===== */
+.sidebar{
+  width:236px;flex-shrink:0;background:var(--black);color:var(--gray-100);
+  padding:28px 18px;display:flex;flex-direction:column;gap:28px;position:sticky;top:0;height:100vh;
+}
+.sidebar .brand{display:flex;align-items:center;gap:10px}
+.sidebar .brand .logomark{width:30px;height:30px;flex-shrink:0}
+.sidebar .brand .word{display:flex;flex-direction:column;line-height:1.05}
+.sidebar .brand .word b{color:var(--white);font-size:1.28rem;font-weight:700;letter-spacing:.01em;text-transform:lowercase}
+.sidebar .brand .word span{display:block;font-size:.62rem;letter-spacing:.2em;text-transform:uppercase;color:var(--yellow);margin-top:3px;font-weight:600}
+.sidebar nav{display:flex;flex-direction:column;gap:4px}
+.navbtn{
+  display:flex;align-items:center;gap:10px;background:none;border:none;color:var(--gray-200);
+  text-align:left;padding:11px 12px;border-radius:8px;font-size:.94rem;font-weight:500;transition:background .15s,color .15s;
+}
+.navbtn:hover{background:var(--gray-900);color:var(--white)}
+.navbtn.active{background:var(--yellow);color:var(--black);font-weight:700}
+.navbtn .ic{width:18px;text-align:center;flex-shrink:0}
+.sidebar .foot{margin-top:auto;font-size:.72rem;color:var(--gray-600);line-height:1.6;border-top:1px solid var(--gray-800);padding-top:16px}
+
+/* ===== Main ===== */
+.app-main{flex:1;padding:34px 42px 60px;max-width:1180px}
+.page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:26px;flex-wrap:wrap}
+.page-head h2{font-size:1.7rem}
+.page-head p{color:var(--muted);margin-top:4px;font-size:.94rem}
+.btn{
+  border:none;border-radius:8px;padding:10px 18px;font-size:.9rem;font-weight:600;
+  display:inline-flex;align-items:center;gap:8px;white-space:nowrap;
+}
+.btn-primary{background:var(--yellow);color:var(--black)}
+.btn-primary:hover{background:var(--yellow-2)}
+.btn-ghost{background:#fff;color:var(--black);border:1px solid var(--line)}
+.btn-ghost:hover{border-color:var(--black)}
+.btn-danger{background:#fff;color:var(--danger);border:1px solid #DCC9B6}
+.btn-danger:hover{background:#F7EFE9}
+.btn-sm{padding:6px 12px;font-size:.8rem;border-radius:6px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+
+/* ===== Cards / grids ===== */
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:30px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px 20px;border-top:3px solid var(--yellow)}
+.stat b{display:block;font-size:.7rem;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.stat .v{font-family:"Poppins",sans-serif;font-weight:700;font-size:1.7rem;color:var(--black)}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:22px 24px;margin-bottom:20px}
+.card h3{font-size:1.1rem;margin-bottom:14px}
+
+table{width:100%;border-collapse:collapse;font-size:.92rem}
+th{text-align:left;font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);padding:8px 10px;border-bottom:2px solid var(--black)}
+td{padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:none}
+.empty{color:var(--muted);font-size:.92rem;padding:24px 4px;text-align:center}
+
+.badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:.74rem;font-weight:700;letter-spacing:.02em}
+.badge-rascunho{background:var(--gray-100);color:var(--gray-700)}
+.badge-enviada{background:var(--yellow-4);color:var(--gray-800)}
+.badge-aceita{background:var(--black);color:var(--yellow)}
+.badge-padrao{background:var(--black);color:var(--yellow)}
+.badge-personalizado{background:var(--gray-100);color:var(--gray-700)}
+.badge-continuo{background:var(--black);color:var(--yellow)}
+.badge-avulso{background:var(--gray-100);color:var(--gray-700)}
+.badge-misto{background:var(--yellow-4);color:var(--gray-800)}
+
+/* ===== Forms ===== */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px 18px}
+.field{display:flex;flex-direction:column;gap:5px;margin-bottom:14px}
+.field.full{grid-column:1/-1}
+.field label{font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.field input[type=text],.field input[type=email],.field input[type=tel],.field input[type=number],.field input[type=date],.field select,.field textarea{
+  border:1px solid var(--line);border-radius:8px;padding:9px 12px;background:var(--paper);width:100%
+}
+.field textarea{resize:vertical;min-height:64px;line-height:1.5}
+.field input:focus,.field select:focus,.field textarea:focus{outline:2px solid var(--black);outline-offset:1px;border-color:var(--black)}
+.radio-row{display:flex;gap:18px}
+.radio-row label{display:flex;align-items:center;gap:6px;font-size:.92rem;color:var(--ink);font-weight:400;text-transform:none;letter-spacing:0}
+.hint{font-size:.78rem;color:var(--muted)}
+
+.ac-wrap{position:relative}
+.ac-dropdown{position:absolute;top:calc(100% + 4px);left:0;right:0;background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.12);max-height:240px;overflow-y:auto;z-index:20}
+.ac-item{padding:9px 14px;cursor:pointer;border-bottom:1px solid var(--line)}
+.ac-item:last-child{border-bottom:none}
+.ac-item:hover{background:var(--yellow-5)}
+.ac-name{font-size:.92rem;font-weight:600;color:var(--black)}
+.ac-sub{font-size:.78rem;color:var(--muted)}
+.ac-empty{padding:12px 14px;font-size:.85rem;color:var(--muted)}
+
+.list-editor{border:1px solid var(--line);border-radius:8px;background:var(--paper);padding:12px}
+.list-row{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.list-row input{flex:1;border:1px solid var(--line);border-radius:6px;padding:8px 10px;background:var(--paper);color:var(--ink)}
+.list-row:last-child{margin-bottom:0}
+.iconbtn{background:none;border:1px solid var(--line);border-radius:6px;width:30px;height:30px;flex-shrink:0;display:flex;align-items:center;justify-content:center;color:var(--muted)}
+.iconbtn:hover{color:var(--danger);border-color:#DCC9B6}
+.add-row-btn{background:none;border:1px dashed var(--gray-300);color:var(--gray-700);border-radius:6px;padding:6px 12px;font-size:.85rem;margin-top:2px;font-weight:600}
+.add-row-btn:hover{border-color:var(--black);color:var(--black)}
+
+/* ===== Tela de acesso ===== */
+.auth-gate{position:fixed;inset:0;background:var(--black);display:flex;align-items:center;justify-content:center;padding:24px;z-index:100}
+.auth-card{width:100%;max-width:420px;background:#fff;border-radius:14px;padding:34px 34px 30px;box-shadow:0 24px 60px rgba(0,0,0,.45)}
+.auth-brand{display:flex;align-items:center;gap:11px;margin-bottom:26px}
+.auth-brand .logomark{width:34px;height:34px;flex-shrink:0}
+.auth-brand b{display:block;font-size:1.35rem;font-weight:700;color:var(--black);text-transform:lowercase;line-height:1.05}
+.auth-brand span{display:block;font-size:.62rem;letter-spacing:.2em;text-transform:uppercase;color:var(--gray-600);margin-top:3px;font-weight:600}
+.auth-card h3{font-size:1.15rem;margin-bottom:6px}
+.auth-card p.sub{color:var(--muted);font-size:.9rem;margin-bottom:20px;line-height:1.5}
+.auth-card .field{margin-bottom:14px}
+.auth-card input{border:1px solid var(--line);border-radius:8px;padding:11px 13px;width:100%;background:var(--paper)}
+.auth-card .btn{width:100%;justify-content:center;padding:12px 18px;margin-top:4px}
+.auth-msg{margin-top:14px;font-size:.87rem;line-height:1.5;padding:11px 14px;border-radius:8px;display:none}
+.auth-msg.show{display:block}
+.auth-msg.err{background:#F7EFE9;color:var(--danger);border:1px solid #DCC9B6}
+.auth-msg.ok{background:var(--success-soft);color:var(--success)}
+.auth-link{background:none;border:none;color:var(--gray-700);font-size:.84rem;text-decoration:underline;padding:10px 0 0;display:block;margin:0 auto}
+.auth-link:hover{color:var(--black)}
+.sidebar .user{border-top:1px solid var(--gray-800);padding-top:14px;margin-top:auto;font-size:.8rem;color:var(--gray-200);line-height:1.5}
+.sidebar .user b{display:block;color:#fff;font-weight:600}
+.sidebar .user .role{display:inline-block;margin-top:4px;font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:var(--yellow);font-weight:700}
+.sidebar .user button{margin-top:10px;background:none;border:1px solid var(--gray-700);color:var(--gray-200);border-radius:6px;padding:6px 12px;font-size:.78rem;width:100%}
+.sidebar .user button:hover{border-color:var(--yellow);color:var(--yellow)}
+.validade{display:block;margin-top:5px;font-size:.73rem;font-weight:600;line-height:1.35}
+.validade.vencendo{color:#8A6A2E}
+.validade.vencida{color:var(--danger)}
+.validade.aceita{color:var(--success)}
+.banner{border-radius:10px;padding:14px 18px;margin-bottom:22px;font-size:.9rem;line-height:1.55}
+.banner b{display:block;margin-bottom:2px}
+.banner-err{background:var(--black);color:var(--yellow)}
+.banner-warn{background:var(--yellow-4);color:var(--gray-800);border:1px solid var(--yellow-2)}
+.divider{border-top:1px solid var(--line);margin:22px 0}
+.section-title{font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;color:var(--black);font-weight:700;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.section-title .num{width:22px;height:22px;border-radius:50%;background:var(--yellow);color:var(--black);display:flex;align-items:center;justify-content:center;font-size:.72rem;font-weight:700}
+
+.checklist label{display:flex;gap:8px;align-items:flex-start;font-size:.9rem;margin-bottom:8px;font-weight:400;text-transform:none;letter-spacing:0;color:var(--ink)}
+.checklist input{margin-top:3px}
+
+.svc-pick{border:1px solid var(--line);border-radius:8px;padding:10px 12px;display:flex;gap:10px;align-items:flex-start;margin-bottom:8px;background:var(--paper)}
+.svc-pick.checked{border-color:var(--black);background:var(--yellow-5)}
+.svc-pick-block{margin-bottom:8px}
+.svc-pick-block .svc-pick{margin-bottom:0;border-radius:8px 8px 0 0}
+.svc-pick-block .svc-pick.checked{border-bottom:none}
+.padrao-items-edit{border:1px solid var(--black);border-top:none;border-radius:0 0 8px 8px;padding:12px;background:#fff}
+.svc-pick input{margin-top:3px}
+.svc-pick .t{font-weight:600;color:var(--black);font-size:.92rem}
+.svc-pick .tag{font-size:.72rem;color:var(--muted)}
+
+.builder-svc-item{border:1px solid var(--line);border-left:4px solid var(--black);border-radius:0 8px 8px 0;padding:12px 16px;margin-bottom:10px;background:#fff}
+.builder-svc-item .row1{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.builder-svc-item .row1 b{color:var(--black)}
+.builder-svc-item ul{margin:8px 0 0 18px;font-size:.88rem;color:var(--ink)}
+.builder-svc-item .tag{font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gray-600);font-weight:700}
+
+.money-box{display:flex;align-items:center;gap:10px}
+.money-box span{color:var(--muted)}
+
+.tabs-empty-illustration{text-align:center;padding:60px 20px;color:var(--muted)}
+
+/* ===== Overlay preview ===== */
+.overlay{position:fixed;inset:0;background:rgba(2,2,2,.72);display:none;align-items:center;justify-content:center;z-index:50;padding:26px}
+.overlay.show{display:flex}
+.overlay-box{background:#fff;border-radius:14px;width:100%;max-width:960px;height:92vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+.overlay-bar{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;border-bottom:1px solid var(--line);gap:12px;flex-wrap:wrap}
+.overlay-bar h4{font-size:1rem}
+.overlay-bar .grp{display:flex;gap:8px;flex-wrap:wrap}
+.overlay iframe{flex:1;border:none;width:100%;background:#F6F6F4}
+
+.toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%);background:var(--black);color:var(--yellow);padding:12px 22px;border-radius:8px;font-size:.9rem;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.3);z-index:99;opacity:0;pointer-events:none;transition:opacity .25s, transform .25s}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(-6px)}
+
+@media(max-width:880px){
+  body{flex-direction:column}
+  .sidebar{width:100%;height:auto;position:relative;flex-direction:row;align-items:center;overflow-x:auto}
+  .sidebar nav{flex-direction:row}
+  .sidebar .foot{display:none}
+  .app-main{padding:24px 18px}
+  .form-grid,.stat-grid{grid-template-columns:1fr}
+}
+</style>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script src="proposta-doc.js"></script>
+</head>
+<body>
+
+<div class="auth-gate" id="authGate">
+  <div class="auth-card">
+    <div class="auth-brand">
+      <svg class="logomark" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <circle cx="50" cy="50" r="48" fill="#FFFC00"/>
+        <polygon points="2,50 86,18 86,82" fill="#020202"/>
+      </svg>
+      <div><b>conteq</b><span>Painel de propostas</span></div>
+    </div>
+    <div id="authBody"><p class="sub">Carregando…</p></div>
+  </div>
+</div>
+
+<aside class="sidebar">
+  <div class="brand">
+    <svg class="logomark" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <circle cx="50" cy="50" r="48" fill="#FFFC00"/>
+      <polygon points="2,50 86,18 86,82" fill="#020202"/>
+    </svg>
+    <div class="word"><b>conteq</b><span>Painel de propostas</span></div>
+  </div>
+  <nav id="navList"></nav>
+  <div class="user" id="userFoot"></div>
+</aside>
+
+<main class="app-main" id="content"></main>
+
+<div class="overlay" id="overlay">
+  <div class="overlay-box">
+    <div class="overlay-bar">
+      <h4 id="overlayTitle">Proposta</h4>
+      <div class="grp">
+        <button class="btn btn-ghost btn-sm" onclick="markProposal('enviada')">Marcar enviada</button>
+        <button class="btn btn-ghost btn-sm" onclick="markProposal('aceita')">Marcar aceita</button>
+        <button class="btn btn-ghost btn-sm" onclick="printCurrentProposal()">⎙ Imprimir / PDF</button>
+        <button class="btn btn-primary btn-sm" onclick="downloadCurrentProposal()">⭳ Baixar HTML</button>
+        <button class="btn btn-ghost btn-sm" onclick="closeOverlay()">Fechar</button>
+      </div>
+    </div>
+    <iframe id="overlayFrame"></iframe>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   CONTEQ · CRM + Gerador de Propostas
+   Dados persistidos via Artifact (capability "db") — escopo
+   compartilhado: todos que acessam este artifact veem a mesma
+   base de clientes, serviços e propostas.
+============================================================ */
+
+
+const DEFAULT_CONDICOES = [
+  "Todas as informações serão tratadas com absoluto sigilo profissional, nos termos da legislação e dos códigos de ética contábil e da advocacia;",
+  "Formalizado o aceite, será celebrado contrato de prestação de serviços detalhando as obrigações das partes."
+];
+
+/* ---------- títulos padrão por tipo de contratação ---------- */
+const TITULOS_PADRAO = {
+  continuo: {
+    titulo:"Assessoria contábil e tributária mensal",
+    subtitulo:"Contabilidade, fiscal e departamento pessoal sob responsabilidade técnica contábil e jurídica."
+  },
+  avulso: {
+    titulo:"Serviços contábeis pontuais",
+    subtitulo:"Execução de serviços específicos, com escopo e prazo definidos."
+  },
+  misto: {
+    titulo:"Assessoria contábil mensal e serviços pontuais",
+    subtitulo:"Rotina contábil mensal somada a serviços específicos cobrados à parte."
+  }
+};
+
+/* ---------- Tabela de planos e valores 2027 ---------- */
+const PRICING = {
+  mensais: {
+    simples: { label:"Simples Nacional / MEI", inclui:[
+      "Escrituração contábil e fiscal completa",
+      "Apuração mensal dos tributos e emissão das guias",
+      "Obrigações acessórias federais, estaduais e municipais",
+      "Balancetes e demonstrações contábeis do período",
+      "Atendimento e orientação contábil ao longo do mês"
+    ], planos: [
+      {cod:"MEI", faixa:"até R$ 6.750/mês (R$ 81 mil/ano)", baixa:217, media:257, alta:287},
+      {cod:"S1", faixa:"até R$ 15 mil/mês", baixa:497, media:577, alta:647},
+      {cod:"S2", faixa:"R$ 15 a 30 mil/mês", baixa:647, media:747, alta:847},
+      {cod:"S3", faixa:"R$ 30 a 60 mil/mês", baixa:867, media:1007, alta:1150},
+      {cod:"S4", faixa:"R$ 60 a 150 mil/mês", baixa:1150, media:1350, alta:1500},
+      {cod:"S5", faixa:"R$ 150 a 300 mil/mês", baixa:1550, media:1800, alta:2050},
+      {cod:"S6", faixa:"R$ 300 a 400 mil/mês", baixa:1900, media:2200, alta:2500}
+    ]},
+    presumido: { label:"Lucro Presumido", inclui:[
+      "Escrituração contábil e fiscal completa",
+      "Apuração de IRPJ, CSLL, PIS, COFINS e demais tributos",
+      "Obrigações acessórias, incluindo ECD e ECF",
+      "Balancetes e demonstrações contábeis do período",
+      "Atendimento e orientação contábil ao longo do mês"
+    ], planos: [
+      {cod:"P1", faixa:"até R$ 150 mil/mês", baixa:1300, media:1500, alta:1700},
+      {cod:"P2", faixa:"R$ 150 a 400 mil/mês", baixa:1900, media:2200, alta:2500},
+      {cod:"P3", faixa:"R$ 400 mil a 1 milhão/mês", baixa:2600, media:3000, alta:3400},
+      {cod:"P4", faixa:"acima de R$ 1 milhão/mês", baixa:3600, media:4150, alta:4700}
+    ]},
+    real: { label:"Lucro Real", inclui:[
+      "Escrituração contábil e fiscal completa, com apuração pelo lucro real",
+      "Apuração de IRPJ, CSLL e PIS/COFINS não cumulativos",
+      "Obrigações acessórias, incluindo ECD, ECF e EFDs",
+      "Balancetes e demonstrações contábeis do período",
+      "Acompanhamento e orientação tributária ao longo do mês"
+    ], planos: [
+      {cod:"R1", faixa:"até R$ 500 mil/mês", baixa:3200, media:3700, alta:4200},
+      {cod:"R2", faixa:"R$ 500 mil a 2 milhões/mês", baixa:4350, media:5050, alta:5700},
+      {cod:"R3", faixa:"R$ 2 a 6 milhões/mês", baixa:6050, media:7000, alta:7900},
+      {cod:"R4", faixa:"acima de R$ 6 milhões/mês (a partir de R$ 8.650, demais faixas sob consulta)", baixa:8650, media:8650, alta:8650}
+    ]},
+    rural: { label:"Produtor rural (plano pelo porte)", inclui:[
+      "Escrituração do livro-caixa da atividade rural",
+      "LCDPR — Livro-Caixa Digital do Produtor Rural",
+      "IRPF do titular, com apuração do resultado da atividade rural",
+      "Apuração das contribuições sobre a receita rural e guias",
+      "Folha de pagamento pelo DP Digital, quando contratada"
+    ], obs:"Declaração de ITR é cobrada à parte, por declaração.", planos: [
+      {cod:"PR1", faixa:"receita anual até R$ 1,8 milhão (até R$ 150 mil/mês)", baixa:437, media:497, alta:577},
+      {cod:"PR2", faixa:"receita anual R$ 1,8 a 3,6 milhões (R$ 150 a 300 mil/mês)", baixa:697, media:797, alta:897},
+      {cod:"PR3", faixa:"receita anual acima de R$ 3,6 milhões (acima de R$ 300 mil/mês)", baixa:1300, media:1500, alta:1700}
+    ]},
+    holding: { label:"Holding", obs:"Valor na complexidade baixa; média +15%, alta +30%.", inclui:[
+      "Contabilidade completa da holding",
+      "ECD e ECF",
+      "Apuração dos tributos sobre aluguéis e rendimentos",
+      "Controle das participações societárias",
+      "Balancetes e demonstrações contábeis do período"
+    ], planos: [
+      {cod:"H0", faixa:"só participações", baixa:577},
+      {cod:"H1", faixa:"receita mensal até R$ 30 mil", baixa:867},
+      {cod:"H2", faixa:"receita mensal R$ 30 a 150 mil", baixa:1150},
+      {cod:"H3", faixa:"receita mensal acima de R$ 150 mil", baixa:1600}
+    ]},
+    terceirosetor: { label:"Terceiro setor", inclui:[
+      "Contabilidade de associações, igrejas, sindicatos e condomínios",
+      "Obrigações acessórias da entidade",
+      "Apoio à prestação de contas aos associados e órgãos de controle",
+      "Balancetes e demonstrações contábeis do período"
+    ], planos: [
+      {cod:"T0", faixa:"arrecadação mensal até R$ 5 mil", baixa:367},
+      {cod:"T1", faixa:"arrecadação mensal R$ 5 a 20 mil", baixa:577},
+      {cod:"T2", faixa:"arrecadação mensal R$ 20 a 100 mil", baixa:1050},
+      {cod:"T3", faixa:"arrecadação mensal acima de R$ 100 mil", baixa:1450}
+    ]}
+  },
+  anuais: {
+    label:"Inativas e sem movimento (valor anual)",
+    inclui: [
+      "Entrega das declarações obrigatórias do período",
+      "Manutenção da regularidade cadastral e fiscal da empresa",
+      "Escrituração contábil do exercício, quando exigida",
+      "Pagamento à vista em janeiro; retomada a operação, passa a valer o plano mensal regular a partir do mês seguinte"
+    ],
+    itens: [
+      {titulo:"Inativa (qualquer regime) — nenhuma atividade no ano", valor:1650},
+      {titulo:"Sem movimento — Simples Nacional", valor:1650},
+      {titulo:"Sem movimento — Presumido e Real (com ECD/ECF)", valor:3250}
+    ]
+  },
+  dpInclui: [
+    "Folha de pagamento, pró-labore e encargos",
+    "eSocial e demais obrigações acessórias trabalhistas",
+    "Admissões, rescisões, férias e 13º, sem cobrança por evento",
+    "Faixa de vínculos revista a cada trimestre"
+  ],
+  dp: [
+    {cod:"D1", faixa:"1 a 2 vínculos", baixa:127, media:147, alta:157},
+    {cod:"D2", faixa:"3 a 5 vínculos", baixa:247, media:277, alta:297},
+    {cod:"D3", faixa:"6 a 10 vínculos", baixa:447, media:497, alta:537},
+    {cod:"D4", faixa:"11 a 20 vínculos", baixa:847, media:937, alta:997},
+    {cod:"D5", faixa:"21 a 40 vínculos", baixa:1497, media:1597, alta:1797},
+    {cod:"D6", faixa:"41 a 80 vínculos", baixa:2697, media:2897, alta:3197}
+  ],
+  avulsos: {
+    "Rotina, guias e documentos": [
+      {titulo:"Recálculo ou reemissão de guia (por guia)", prazo:"1 dia útil", baixa:37, media:47, alta:47},
+      {titulo:"Emissão de certidões negativas (CND)", prazo:"2 dias úteis", baixa:77, media:97, alta:117},
+      {titulo:"Pesquisa de situação fiscal com relatório", prazo:"3 dias úteis", baixa:217, media:287, alta:347},
+      {titulo:"Levantamento de débitos e plano de regularização", prazo:"7 dias úteis", baixa:867, media:1150, alta:1400},
+      {titulo:"DECORE (comprovante de rendimentos)", prazo:"5 dias úteis", baixa:437, media:567, alta:697},
+      {titulo:"Declaração de faturamento", prazo:"2 dias úteis", baixa:77, media:97, alta:117},
+      {titulo:"Emissão de nota fiscal ou RPA (por documento)", prazo:"1 dia útil", baixa:37, media:47, alta:67},
+      {titulo:"Acessos e senhas em órgãos públicos", prazo:"3 dias úteis", baixa:117, media:147, alta:177},
+      {titulo:"Inscrição municipal ou estadual", prazo:"10 dias úteis", baixa:367, media:467, alta:577},
+      {titulo:"Índices contábeis para licitação", prazo:"5 dias úteis", baixa:647, media:847, alta:1050}
+    ],
+    "Fiscal e tributário": [
+      {titulo:"IRPF simples", prazo:"5 dias úteis", baixa:217, media:287, alta:347},
+      {titulo:"IRPF completo (bolsa, atividade rural, vários rendimentos)", prazo:"10 dias úteis", baixa:577, media:747, alta:897},
+      {titulo:"Ganho de capital (pessoa física)", prazo:"5 dias úteis", baixa:287, media:377, alta:467},
+      {titulo:"Carnê-leão (por mês)", prazo:"5 dias úteis", baixa:117, media:147, alta:177},
+      {titulo:"Declaração avulsa simples (DASN-SIMEI, PGDAS, DCTFWeb)", prazo:"3 dias úteis", baixa:147, media:187, alta:237},
+      {titulo:"Declaração anual avulsa (DEFIS, ECD, ECF, RAIS)", prazo:"10 dias úteis", baixa:577, media:747, alta:897},
+      {titulo:"Retificação de declaração", prazo:"5 dias úteis", baixa:287, media:377, alta:467},
+      {titulo:"Parcelamento de débitos", prazo:"5 dias úteis", baixa:647, media:847, alta:1050},
+      {titulo:"Restituição ou compensação de tributos (PER/DCOMP)", prazo:"10 dias úteis", baixa:647, media:847, alta:1050},
+      {titulo:"Contabilidade em atraso (por mês de competência)", prazo:"30 dias úteis", baixa:577, media:747, alta:897},
+      {titulo:"Atendimento a fiscalização", prazo:"15 dias úteis", baixa:1750, media:2250, alta:2800}
+    ],
+    "Societário e gestão financeira": [
+      {titulo:"Abertura de MEI", prazo:"3 dias úteis", baixa:217, media:287, alta:347},
+      {titulo:"Abertura de empresa (LTDA/SLU)", prazo:"15 dias úteis", baixa:1300, media:1700, alta:2100},
+      {titulo:"Alteração contratual", prazo:"10 dias úteis", baixa:1050, media:1350, alta:1650},
+      {titulo:"Transformação de MEI em ME", prazo:"10 dias úteis", baixa:697, media:937, alta:1150},
+      {titulo:"Baixa de MEI", prazo:"5 dias úteis", baixa:217, media:287, alta:347},
+      {titulo:"Baixa de empresa", prazo:"30 dias úteis", baixa:1450, media:1900, alta:2300},
+      {titulo:"Alvarás e licenças", prazo:"10 dias úteis", baixa:437, media:567, alta:697},
+      {titulo:"Implantação de BPO financeiro", prazo:"20 dias úteis", baixa:2600, media:3400, alta:4150},
+      {titulo:"Documentação para crédito bancário", prazo:"7 dias úteis", baixa:1300, media:1700, alta:2100}
+    ],
+    "Departamento pessoal e imóvel rural": [
+      {titulo:"Admissão (cliente sem DP mensal)", prazo:"3 dias úteis", baixa:147, media:187, alta:237},
+      {titulo:"Rescisão (cliente sem DP mensal)", prazo:"5 dias úteis", baixa:217, media:287, alta:347},
+      {titulo:"Cálculo trabalhista / revisão de folha", prazo:"10 dias úteis", baixa:867, media:1150, alta:1400},
+      {titulo:"Regularização de eSocial (por competência)", prazo:"10 dias úteis", baixa:287, media:377, alta:467},
+      {titulo:"Declaração de ITR — imóvel até 100 ha", prazo:"7 dias úteis", baixa:217, media:287, alta:347},
+      {titulo:"Declaração de ITR — imóvel acima de 100 ha", prazo:"10 dias úteis", baixa:437, media:567, alta:697},
+      {titulo:"Transferência de titularidade do imóvel rural na Receita (CAFIR)", prazo:"10 dias úteis", baixa:367, media:467, alta:577},
+      {titulo:"Transferência de titularidade no Incra (CCIR / SNCR)", prazo:"15 dias úteis", baixa:497, media:657, alta:797}
+    ]
+  }
+};
+
+let state = {
+  tab: "dashboard",
+  clients: [],
+  services: [],
+  proposals: [],
+  users: [],
+  userFormOpen: false,
+  loadError: "",
+  importOpen: false,
+  importPreview: null,
+  editingClientId: null,
+  editingServiceId: null,
+  clientFormOpen: false,
+  quickAddClientOpen: false,
+  serviceFormOpen: false,
+  currentPreviewId: null,
+  builder: freshBuilder()
+};
+
+function freshBuilder(){
+  return {
+    clientMode: "cadastrado",
+    clientId: "",
+    clientSearchText: "",
+    manualNome:"", manualEmpresa:"", manualLocal:"Rio Branco – Acre",
+    tipoContratacao: "continuo",
+    titulo: TITULOS_PADRAO.continuo.titulo, subtitulo: TITULOS_PADRAO.continuo.subtitulo, local:"Rio Branco – Acre",
+    dataEmissao: new Date().toISOString().slice(0,10),
+    validadeDias: 30,
+    contexto:"",
+    padraoSelections: {},
+    customServices: [],
+    valor:"", periodicidade:"mensal", complemento:"",
+    rateioAtivo:false, rateioSocios:2,
+    comercial: {formaPagamento:"PIX ou boleto", diaVencimento:"10", inicioVigencia:"Imediatamente após o aceite desta proposta", decimoTerceiro:"", reajuste:"Reajuste anual pelo IPCA"},
+    condicoes: DEFAULT_CONDICOES.slice(),
+    customServiceDraft: {titulo:"", itens:[""], condicoesGerais:[""]},
+    calc: {grupo:"simples", planoCod:"", complexidade:"baixa", dpCod:""},
+    avulsosSelecionados: [],
+    avulsoDraft: {categoria: Object.keys(PRICING.avulsos)[0], titulo:"", complexidade:"baixa"}
+  };
+}
+
+/* ---------- calculadora de honorário (Tabela 2027) ---------- */
+function regimeLabel(g){
+  return ({simples:"Simples Nacional / MEI", presumido:"Lucro Presumido", real:"Lucro Real",
+    rural:"Produtor rural", holding:"Holding", terceirosetor:"Terceiro setor",
+    inativa:"Inativa / sem movimento"})[g] || g;
+}
+function calcPlanoOptions(grupo){
+  if(grupo==="inativa") return PRICING.anuais.itens.map((it,i)=>({cod:String(i), faixa:it.titulo}));
+  const g = PRICING.mensais[grupo];
+  return g ? g.planos : [];
+}
+function calcShowComplexidade(grupo){
+  return grupo!=="terceirosetor" && grupo!=="inativa";
+}
+function calcPlanoValor(grupo, cod, complexidade){
+  if(!cod) return 0;
+  if(grupo==="inativa"){
+    const it = PRICING.anuais.itens[Number(cod)];
+    return it ? it.valor : 0;
+  }
+  const g = PRICING.mensais[grupo];
+  if(!g) return 0;
+  const p = g.planos.find(x=>x.cod===cod);
+  if(!p) return 0;
+  if(grupo==="holding"){
+    const mult = complexidade==="media"?1.15:complexidade==="alta"?1.30:1;
+    return Math.round(p.baixa*mult);
+  }
+  if(grupo==="terceirosetor") return p.baixa||0;
+  return (p[complexidade]!=null ? p[complexidade] : p.baixa) || 0;
+}
+function calcDpValor(cod, complexidade){
+  if(!cod) return 0;
+  const d = PRICING.dp.find(x=>x.cod===cod);
+  if(!d) return 0;
+  return d[complexidade] || 0;
+}
+function calcTotal(){
+  const c = state.builder.calc;
+  const plano = calcPlanoValor(c.grupo, c.planoCod, c.complexidade);
+  const dp = calcDpValor(c.dpCod, c.complexidade);
+  return { plano, dp, total: plano+dp };
+}
+function calcPatch(field, val){
+  state.builder.calc[field] = val;
+  if(field==='grupo') state.builder.calc.planoCod = "";
+  render();
+}
+/* snapshot do plano escolhido, gravado na proposta para compor o documento */
+function planoSnapshot(){
+  const c = state.builder.calc;
+  if(!c.planoCod) return null;
+  const planoValor = calcPlanoValor(c.grupo, c.planoCod, c.complexidade);
+  const dpObj = PRICING.dp.find(x=>x.cod===c.dpCod) || null;
+  const dpValor = calcDpValor(c.dpCod, c.complexidade);
+  const complexLabel = c.complexidade==="media" ? "média" : c.complexidade;
+  let regime = "", cod = "", faixa = "", inclui = [], obs = "";
+  if(c.grupo==="inativa"){
+    const it = PRICING.anuais.itens[Number(c.planoCod)] || {};
+    regime = "Empresa inativa / sem movimento";
+    faixa = it.titulo || "";
+    inclui = PRICING.anuais.inclui || [];
+  } else {
+    const g = PRICING.mensais[c.grupo] || {};
+    const p = (g.planos||[]).find(x=>x.cod===c.planoCod) || {};
+    regime = g.label || "";
+    cod = p.cod || "";
+    faixa = p.faixa || "";
+    inclui = g.inclui || [];
+    obs = g.obs || "";
+  }
+  return {
+    grupo: c.grupo, regime, cod, faixa, inclui, obs,
+    complexidade: calcShowComplexidade(c.grupo) ? complexLabel : "",
+    planoValor,
+    dp: dpObj ? {cod:dpObj.cod, faixa:dpObj.faixa, valor:dpValor, inclui: PRICING.dpInclui} : null,
+    periodicidade: c.grupo==="inativa" ? "anual" : "mensal",
+    total: planoValor + dpValor
+  };
+}
+function useCalcValor(){
+  const b = state.builder;
+  const c = b.calc;
+  if(!c.planoCod){ toast("Selecione um plano na calculadora."); return; }
+  const { total } = calcTotal();
+  b.valor = total.toFixed(2).replace(".",",");
+  b.periodicidade = c.grupo==="inativa" ? "anual" : "mensal";
+  if(!b.complemento.trim()){
+    const planoObj = c.grupo==="inativa" ? null : (PRICING.mensais[c.grupo].planos.find(p=>p.cod===c.planoCod));
+    const planoDesc = c.grupo==="inativa" ? "situação anual" : (planoObj ? planoObj.cod : "");
+    let parts = [`Plano ${planoDesc} (${regimeLabel(c.grupo)})`];
+    if(c.dpCod) parts.push(`DP ${c.dpCod}`);
+    b.complemento = "Honorário calculado com base na Tabela de planos e valores 2027: " + parts.join(" + ") + ".";
+  }
+  render();
+  toast("Valor preenchido a partir da calculadora.");
+}
+function calculatorCard(){
+  const c = state.builder.calc;
+  const grupos = ["simples","presumido","real","rural","holding","terceirosetor","inativa"];
+  const planos = calcPlanoOptions(c.grupo);
+  const showComplexidade = calcShowComplexidade(c.grupo);
+  const { plano, dp, total } = calcTotal();
+  const grupoObs = (PRICING.mensais[c.grupo]||{}).obs;
+  return `
+    <div class="card" style="border-color:var(--black)">
+      <h3 style="margin-bottom:4px">Calculadora de honorário — Tabela 2027</h3>
+      <p class="hint" style="margin-bottom:14px">Opcional: monte o valor a partir da tabela oficial de planos e valores e use o resultado no campo abaixo, ou preencha o valor manualmente.</p>
+      <div class="form-grid">
+        <div class="field"><label>Regime</label>
+          <select onchange="calcPatch('grupo', this.value)">
+            ${grupos.map(g=>`<option value="${g}" ${c.grupo===g?'selected':''}>${esc(regimeLabel(g))}</option>`).join("")}
+          </select>
+        </div>
+        <div class="field full"><label>${c.grupo==='inativa'?'Situação':'Plano / faixa de faturamento'}</label>
+          <select onchange="calcPatch('planoCod', this.value)">
+            <option value="">Selecione...</option>
+            ${planos.map(p=>`<option value="${esc(p.cod)}" ${c.planoCod===p.cod?'selected':''}>${esc(p.cod)} — ${esc(p.faixa)}</option>`).join("")}
+          </select>
+        </div>
+        ${showComplexidade?`
+        <div class="field"><label>Complexidade</label>
+          <select onchange="calcPatch('complexidade', this.value)">
+            <option value="baixa" ${c.complexidade==='baixa'?'selected':''}>Baixa</option>
+            <option value="media" ${c.complexidade==='media'?'selected':''}>Média</option>
+            <option value="alta" ${c.complexidade==='alta'?'selected':''}>Alta</option>
+          </select>
+        </div>`:""}
+        <div class="field"><label>Departamento pessoal (DP Digital)</label>
+          <select onchange="calcPatch('dpCod', this.value)">
+            <option value="">Não incluir</option>
+            ${PRICING.dp.map(d=>`<option value="${esc(d.cod)}" ${c.dpCod===d.cod?'selected':''}>${esc(d.cod)} — ${esc(d.faixa)}</option>`).join("")}
+          </select>
+        </div>
+      </div>
+      ${grupoObs?`<p class="hint" style="margin-bottom:10px">${esc(grupoObs)}</p>`:""}
+      ${c.planoCod ? `
+        <div class="hint" style="margin:4px 0 12px;font-size:.92rem">
+          Plano: <strong style="color:var(--black)">${brl(plano)}</strong>${c.dpCod?` + DP ${esc(c.dpCod)}: <strong style="color:var(--black)">${brl(dp)}</strong>`:""}
+          &nbsp;=&nbsp; <strong style="color:var(--black)">${brl(total)}</strong> ${c.grupo==='inativa'?'por ano':'por mês'}
+        </div>
+        <button type="button" class="btn btn-ghost btn-sm" onclick="useCalcValor()">Usar este valor no investimento</button>
+      `:`<p class="hint">Selecione um plano para calcular o valor.</p>`}
+    </div>
+  `;
+}
+
+/* ---------- serviços avulsos (tabela 2027) ---------- */
+function avulsoCategorias(){ return Object.keys(PRICING.avulsos); }
+function avulsoItensDe(categoria){ return PRICING.avulsos[categoria] || []; }
+function avulsoDraftPatch(field, val){
+  state.builder.avulsoDraft[field] = val;
+  if(field==='categoria') state.builder.avulsoDraft.titulo = "";
+  render();
+}
+function avulsoValorAtual(){
+  const d = state.builder.avulsoDraft;
+  const it = avulsoItensDe(d.categoria).find(x=>x.titulo===d.titulo);
+  return it ? (it[d.complexidade]||0) : 0;
+}
+function addAvulsoSelecionado(){
+  const d = state.builder.avulsoDraft;
+  const it = avulsoItensDe(d.categoria).find(x=>x.titulo===d.titulo);
+  if(!it){ toast("Selecione um serviço avulso."); return; }
+  const valor = it[d.complexidade] || 0;
+  state.builder.avulsosSelecionados.push({id:uid(), categoria:d.categoria, titulo:it.titulo, complexidade:d.complexidade, prazo: it.prazo || "", valor});
+  render();
+}
+function removeAvulsoSelecionado(id){
+  state.builder.avulsosSelecionados = state.builder.avulsosSelecionados.filter(x=>x.id!==id);
+  render();
+}
+function avulsoSelecionadoSetValor(id, val){
+  const item = state.builder.avulsosSelecionados.find(x=>x.id===id);
+  if(item) item.valor = parseValor(val);
+}
+function avulsosTotal(){
+  return state.builder.avulsosSelecionados.reduce((s,x)=>s+(Number(x.valor)||0),0);
+}
+function avulsosCard(){
+  const d = state.builder.avulsoDraft;
+  const categorias = avulsoCategorias();
+  const itens = avulsoItensDe(d.categoria);
+  const valorAtual = avulsoValorAtual();
+  const lista = state.builder.avulsosSelecionados;
+  return `
+    <div class="card">
+      <div class="section-title"><span class="num">5</span>Serviços avulsos (Tabela 2027)</div>
+      <p class="hint" style="margin:-4px 0 12px">Opcional. Serviços pontuais cobrados à parte do honorário mensal — o valor sugerido vem da tabela oficial e pode ser ajustado livremente.</p>
+      <div class="form-grid">
+        <div class="field"><label>Categoria</label>
+          <select onchange="avulsoDraftPatch('categoria', this.value)">
+            ${categorias.map(cat=>`<option value="${esc(cat)}" ${d.categoria===cat?'selected':''}>${esc(cat)}</option>`).join("")}
+          </select>
+        </div>
+        <div class="field full"><label>Serviço</label>
+          <select onchange="avulsoDraftPatch('titulo', this.value)">
+            <option value="">Selecione...</option>
+            ${itens.map(it=>`<option value="${esc(it.titulo)}" ${d.titulo===it.titulo?'selected':''}>${esc(it.titulo)}</option>`).join("")}
+          </select>
+        </div>
+        <div class="field"><label>Complexidade</label>
+          <select onchange="avulsoDraftPatch('complexidade', this.value)">
+            <option value="baixa" ${d.complexidade==='baixa'?'selected':''}>Baixa</option>
+            <option value="media" ${d.complexidade==='media'?'selected':''}>Média</option>
+            <option value="alta" ${d.complexidade==='alta'?'selected':''}>Alta</option>
+          </select>
+        </div>
+      </div>
+      ${d.titulo?`<p class="hint" style="margin-bottom:10px">Valor da tabela: <strong style="color:var(--black)">${brl(valorAtual)}</strong></p>`:""}
+      <button type="button" class="add-row-btn" onclick="addAvulsoSelecionado()">+ adicionar serviço avulso</button>
+      ${lista.length?`
+        <div style="margin-top:16px">
+          ${lista.map(it=>`
+            <div class="builder-svc-item">
+              <div class="row1">
+                <b>${esc(it.titulo)}</b>
+                <button class="iconbtn" onclick="removeAvulsoSelecionado('${it.id}')">✕</button>
+              </div>
+              <div class="hint" style="margin-top:4px">${esc(it.categoria)} · complexidade ${esc(it.complexidade)}</div>
+              <div class="money-box" style="margin-top:8px">
+                <span>R$</span>
+                <input type="text" inputmode="decimal" style="max-width:120px;border:1px solid var(--line);border-radius:6px;padding:6px 8px" value="${esc(String(it.valor).replace('.',','))}" oninput="avulsoSelecionadoSetValor('${it.id}', this.value)">
+              </div>
+            </div>`).join("")}
+          <p class="hint" style="margin-top:8px">Total em serviços avulsos: <strong style="color:var(--black)">${brl(avulsosTotal())}</strong></p>
+        </div>
+      `:""}
+    </div>
+  `;
+}
+
+/* ============================================================
+   FIREBASE — autenticação e banco de dados
+============================================================ */
+let fb = { app:null, auth:null, db:null, ready:false };
+let currentUser = null;   // {uid, email, nome, role, ativo}
+
+function firebaseConfigOk(){
+  const c = window.FIREBASE_CONFIG;
+  return !!(c && c.apiKey && c.projectId && String(c.apiKey).indexOf("COLE_") !== 0);
+}
+function initFirebase(){
+  if(fb.ready) return true;
+  if(typeof firebase === "undefined") return false;
+  if(!firebaseConfigOk()) return false;
+  fb.app = firebase.initializeApp(window.FIREBASE_CONFIG);
+  fb.auth = firebase.auth();
+  fb.db = firebase.firestore();
+  fb.ready = true;
+  return true;
+}
+function isAdmin(){ return !!currentUser && currentUser.role === "admin"; }
+
+/* ---------- leitura ---------- */
+async function loadAll(){
+  try{
+    const promessas = [
+      fb.db.collection("clients").get(),
+      fb.db.collection("services").get(),
+      fb.db.collection("proposals").get()
+    ];
+    const [cs, ss, ps] = await Promise.all(promessas);
+    state.clients   = cs.docs.map(d=>Object.assign({id:d.id}, d.data()));
+    state.services  = ss.docs.map(d=>Object.assign({id:d.id}, d.data()));
+    state.proposals = ps.docs.map(d=>Object.assign({id:d.id}, d.data()));
+    state.loadError = "";
+  }catch(e){
+    console.error("load error", e);
+    state.clients = []; state.services = []; state.proposals = [];
+    state.loadError = "Não foi possível carregar os dados. Verifique a conexão e as regras do Firestore.";
+  }
+  if(isAdmin()) await carregarUsuarios();
+}
+async function carregarUsuarios(){
+  try{
+    const us = await fb.db.collection("users").get();
+    state.users = us.docs.map(d=>Object.assign({uid:d.id}, d.data()));
+  }catch(e){ console.error("users load error", e); state.users = []; }
+}
+async function recarregar(){
+  await loadAll();
+  render();
+  await sincronizarAceites();
+  toast("Dados atualizados.");
+}
+
+/* ---------- escrita (um documento por registro) ---------- */
+async function saveDoc(col, obj){
+  try{
+    const data = Object.assign({}, obj);
+    delete data.id;
+    data.atualizadoEm = Date.now();
+    if(currentUser) data.atualizadoPor = currentUser.uid;
+    await fb.db.collection(col).doc(obj.id).set(data, {merge:true});
+    return true;
+  }catch(e){
+    console.error("save error", e);
+    toast(erroMsg(e, "salvar"));
+    return false;
+  }
+}
+async function removeDoc(col, id){
+  try{
+    await fb.db.collection(col).doc(id).delete();
+    return true;
+  }catch(e){
+    console.error("delete error", e);
+    toast(erroMsg(e, "excluir"));
+    return false;
+  }
+}
+function erroMsg(e, acao){
+  if(e && e.code === "permission-denied") return "Seu perfil não tem permissão para " + acao + " este item.";
+  if(e && e.code === "unavailable") return "Sem conexão com o servidor. Verifique a internet.";
+  return "Não foi possível " + acao + ". Tente novamente.";
+}
+function statusBanner(){
+  if(state.loadError){
+    return `<div class="banner banner-err"><b>Erro ao carregar dados.</b>${esc(state.loadError)}</div>`;
+  }
+  if(!isAdmin() && state.tab==="servicos"){
+    return `<div class="banner banner-warn"><b>Somente leitura nesta aba.</b>A biblioteca de serviços e a tabela de valores são mantidas pelos administradores.</div>`;
+  }
+  return "";
+}
+
+/* ---------- tela de acesso ---------- */
+function authHTML(inner){ document.getElementById("authBody").innerHTML = inner; }
+function renderAuthConfigMissing(){
+  authHTML(`
+    <h3>Configuração pendente</h3>
+    <p class="sub">O arquivo <strong>firebase-config.js</strong> ainda não tem as chaves do projeto Firebase. Preencha-o e publique novamente.</p>
+  `);
+}
+function renderAuthLoading(){ authHTML(`<p class="sub">Verificando acesso…</p>`); }
+function renderSdkMissing(){
+  authHTML(`
+    <h3>Sem conexão</h3>
+    <p class="sub">Não foi possível carregar os componentes do Firebase. Verifique sua internet e recarregue a página.</p>
+    <button class="btn btn-primary" onclick="location.reload()">Tentar de novo</button>
+  `);
+}
+function renderLogin(){
+  document.getElementById("authGate").style.display = "flex";
+  authHTML(`
+    <h3>Entrar</h3>
+    <p class="sub">Acesso restrito à equipe da Conteq.</p>
+    <div class="field"><input type="email" id="loginEmail" placeholder="E-mail" autocomplete="username"></div>
+    <div class="field"><input type="password" id="loginSenha" placeholder="Senha" autocomplete="current-password" onkeydown="if(event.key==='Enter')fazerLogin()"></div>
+    <button class="btn btn-primary" onclick="fazerLogin()">Entrar</button>
+    <button class="auth-link" onclick="resetSenha()">Esqueci minha senha</button>
+    <div class="auth-msg err" id="authMsg"></div>
+  `);
+}
+function renderSemAcesso(u, motivo){
+  document.getElementById("authGate").style.display = "flex";
+  authHTML(`
+    <h3>Acesso não liberado</h3>
+    <p class="sub">${esc(motivo || "A conta " + (u && u.email ? u.email : "") + " ainda não tem permissão neste painel. Peça a um administrador da Conteq para liberar seu acesso.")}</p>
+    <button class="btn btn-ghost" onclick="sair()">Sair</button>
+  `);
+}
+function authMsg(texto, tipo){
+  const el = document.getElementById("authMsg");
+  if(!el) return;
+  el.textContent = texto;
+  el.className = "auth-msg show " + (tipo==="ok" ? "ok" : "err");
+}
+function authErroLabel(e){
+  const c = e && e.code ? e.code : "";
+  if(c==="auth/invalid-email") return "E-mail inválido.";
+  if(c==="auth/user-disabled") return "Esta conta foi desativada.";
+  if(c==="auth/user-not-found" || c==="auth/wrong-password" || c==="auth/invalid-credential") return "E-mail ou senha incorretos.";
+  if(c==="auth/too-many-requests") return "Muitas tentativas. Aguarde alguns minutos e tente de novo.";
+  if(c==="auth/network-request-failed") return "Sem conexão com a internet.";
+  if(c==="auth/email-already-in-use") return "Já existe uma conta com este e-mail.";
+  if(c==="auth/weak-password") return "A senha precisa ter pelo menos 6 caracteres.";
+  if(c==="auth/operation-not-allowed") return "Criação de contas desativada no projeto Firebase.";
+  return "Não foi possível concluir. Tente novamente.";
+}
+async function fazerLogin(){
+  const email = (document.getElementById("loginEmail").value||"").trim();
+  const senha = document.getElementById("loginSenha").value||"";
+  if(!email || !senha){ authMsg("Informe e-mail e senha."); return; }
+  try{
+    await fb.auth.signInWithEmailAndPassword(email, senha);
+  }catch(e){
+    console.error("login error", e);
+    authMsg(authErroLabel(e));
+  }
+}
+async function resetSenha(){
+  const email = (document.getElementById("loginEmail").value||"").trim();
+  if(!email){ authMsg("Digite seu e-mail no campo acima e clique de novo."); return; }
+  try{
+    await fb.auth.sendPasswordResetEmail(email);
+    authMsg("Enviamos um link de redefinição para " + email + ".", "ok");
+  }catch(e){ authMsg(authErroLabel(e)); }
+}
+async function sair(){
+  try{ await fb.auth.signOut(); }catch(e){}
+  currentUser = null;
+  state.clients = []; state.services = []; state.proposals = []; state.users = [];
+  state.tab = "dashboard";
+  location.reload();
+}
+function renderUserFoot(){
+  const el = document.getElementById("userFoot");
+  if(!el || !currentUser) return;
+  el.innerHTML = `
+    <b>${esc(currentUser.nome || currentUser.email)}</b>
+    <span class="role">${currentUser.role==='admin'?'Administrador':'Comercial'}</span>
+    <button onclick="sair()">Sair</button>
+  `;
+}
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,8); }
+function parseValor(str){
+  if(str==null) return 0;
+  str = String(str).trim();
+  if(!str) return 0;
+  if(str.includes(",")){
+    str = str.replace(/\./g,"").replace(",", ".");
+  }
+  const n = parseFloat(str);
+  return isNaN(n) ? 0 : n;
+}
+function toast(msg){
+  const t = document.getElementById("toast");
+  t.textContent = msg; t.classList.add("show");
+  clearTimeout(window.__toastTimer);
+  window.__toastTimer = setTimeout(()=>t.classList.remove("show"), 2600);
+}
+
+/* ---------- nav ---------- */
+const NAV = [
+  {id:"dashboard", label:"Dashboard", ic:"⌂"},
+  {id:"clientes", label:"Clientes", ic:"◍"},
+  {id:"servicos", label:"Serviços", ic:"▤"},
+  {id:"nova", label:"Nova proposta", ic:"✎"},
+  {id:"propostas", label:"Propostas", ic:"⌗"},
+  {id:"usuarios", label:"Usuários", ic:"⚇", adminOnly:true}
+];
+function renderNav(){
+  document.getElementById("navList").innerHTML = NAV.filter(n=>!n.adminOnly || isAdmin()).map(n =>
+    `<button class="navbtn ${state.tab===n.id?'active':''}" onclick="goTo('${n.id}')"><span class="ic">${n.ic}</span>${n.label}</button>`
+  ).join("");
+}
+function goTo(tab){
+  state.tab = tab;
+  renderNav();
+  render();
+}
+
+/* ---------- main render dispatcher ---------- */
+function render(){
+  const el = document.getElementById("content");
+  let html = "";
+  if (state.tab==="dashboard") html = viewDashboard();
+  else if (state.tab==="clientes") html = viewClientes();
+  else if (state.tab==="servicos") html = viewServicos();
+  else if (state.tab==="nova") html = viewNovaProposta();
+  else if (state.tab==="propostas") html = viewPropostas();
+  else if (state.tab==="usuarios") html = isAdmin() ? viewUsuarios() : viewSemPermissao();
+  el.innerHTML = statusBanner() + html;
+}
+function viewSemPermissao(){
+  return `<div class="page-head"><div><h2>Sem permissão</h2><p>Esta área é restrita a administradores.</p></div></div>`;
+}
+
+/* ============================================================
+   USUÁRIOS (apenas admin)
+============================================================ */
+function viewUsuarios(){
+  const lista = (state.users||[]).slice().sort((a,b)=>(a.nome||"").localeCompare(b.nome||""));
+  return `
+    <div class="page-head">
+      <div><h2>Usuários</h2><p>Só quem estiver nesta lista consegue entrar no painel. Contas desativadas perdem o acesso na hora.</p></div>
+      <button class="btn btn-primary" onclick="toggleUserForm()">+ Novo usuário</button>
+    </div>
+    ${state.userFormOpen ? userFormCard() : ""}
+    <div class="card">
+      <h3>Equipe com acesso</h3>
+      ${lista.length===0 ? `<div class="empty">Nenhum usuário cadastrado ainda.</div>` :
+      `<table><thead><tr><th>Nome</th><th>E-mail</th><th>Perfil</th><th>Situação</th><th></th></tr></thead><tbody>
+        ${lista.map(u=>`
+          <tr>
+            <td>${esc(u.nome||"—")}${u.uid===currentUser.uid?` <span class="hint">(você)</span>`:""}</td>
+            <td>${esc(u.email||"")}</td>
+            <td><span class="badge ${u.role==='admin'?'badge-aceita':'badge-rascunho'}">${u.role==='admin'?'Administrador':'Comercial'}</span></td>
+            <td>${u.ativo===false?`<span class="hint">Desativado</span>`:`<span class="badge badge-enviada">Ativo</span>`}</td>
+            <td style="white-space:nowrap">
+              ${u.uid===currentUser.uid ? `<span class="hint">—</span>` : `
+                <button class="btn btn-ghost btn-sm" onclick="alternarPapel('${u.uid}')">${u.role==='admin'?'Tornar comercial':'Tornar admin'}</button>
+                <button class="btn ${u.ativo===false?'btn-ghost':'btn-danger'} btn-sm" onclick="alternarAtivo('${u.uid}')">${u.ativo===false?'Reativar':'Desativar'}</button>
+              `}
+            </td>
+          </tr>`).join("")}
+      </tbody></table>`}
+    </div>
+  `;
+}
+function userFormCard(){
+  return `
+    <div class="card" style="border-color:var(--black)">
+      <h3>Novo usuário</h3>
+      <p class="hint" style="margin-bottom:14px">A pessoa entra com o e-mail e a senha provisória que você definir aqui, e pode trocar a senha depois pelo "Esqueci minha senha".</p>
+      <div class="form-grid">
+        <div class="field"><label>Nome</label><input type="text" id="uf_nome" placeholder="Nome e sobrenome"></div>
+        <div class="field"><label>E-mail</label><input type="email" id="uf_email" placeholder="nome@conteqcontabilidade.com.br"></div>
+        <div class="field"><label>Senha provisória</label><input type="text" id="uf_senha" placeholder="mínimo 6 caracteres"></div>
+        <div class="field"><label>Perfil</label>
+          <select id="uf_role">
+            <option value="comercial">Comercial — cria clientes e propostas</option>
+            <option value="admin">Administrador — acesso total</option>
+          </select>
+        </div>
+      </div>
+      <div style="display:flex;gap:10px">
+        <button class="btn btn-primary" onclick="criarUsuario()">Criar usuário</button>
+        <button class="btn btn-ghost" onclick="toggleUserForm()">Cancelar</button>
+      </div>
+    </div>
+  `;
+}
+function toggleUserForm(){ state.userFormOpen = !state.userFormOpen; render(); }
+async function criarUsuario(){
+  const nome = (document.getElementById("uf_nome").value||"").trim();
+  const email = (document.getElementById("uf_email").value||"").trim();
+  const senha = document.getElementById("uf_senha").value||"";
+  const role = document.getElementById("uf_role").value;
+  if(!nome || !email){ toast("Informe nome e e-mail."); return; }
+  if(senha.length < 6){ toast("A senha provisória precisa ter ao menos 6 caracteres."); return; }
+  try{
+    // app secundário: cria a conta sem derrubar a sessão do administrador
+    let secundario = firebase.apps.filter(a=>a.name==="secundario")[0];
+    if(!secundario) secundario = firebase.initializeApp(window.FIREBASE_CONFIG, "secundario");
+    const cred = await secundario.auth().createUserWithEmailAndPassword(email, senha);
+    const novoUid = cred.user.uid;
+    await secundario.auth().signOut();
+    await fb.db.collection("users").doc(novoUid).set({
+      nome, email, role, ativo:true, createdAt:Date.now(), criadoPor: currentUser.uid
+    });
+    state.userFormOpen = false;
+    await carregarUsuarios();
+    render();
+    toast("Usuário criado.");
+  }catch(e){
+    console.error("criar usuário", e);
+    toast(authErroLabel(e));
+  }
+}
+async function alternarPapel(uid){
+  const u = (state.users||[]).find(x=>x.uid===uid);
+  if(!u) return;
+  const novo = u.role==="admin" ? "comercial" : "admin";
+  if(!confirm(`Alterar o perfil de ${u.nome||u.email} para ${novo==='admin'?'administrador':'comercial'}?`)) return;
+  try{
+    await fb.db.collection("users").doc(uid).set({role:novo}, {merge:true});
+    u.role = novo;
+    render();
+    toast("Perfil atualizado.");
+  }catch(e){ toast(erroMsg(e, "alterar o perfil")); }
+}
+async function alternarAtivo(uid){
+  const u = (state.users||[]).find(x=>x.uid===uid);
+  if(!u) return;
+  const novo = u.ativo===false;
+  if(!confirm(novo ? `Reativar o acesso de ${u.nome||u.email}?` : `Desativar o acesso de ${u.nome||u.email}? A pessoa perde o acesso imediatamente.`)) return;
+  try{
+    await fb.db.collection("users").doc(uid).set({ativo:novo}, {merge:true});
+    u.ativo = novo;
+    render();
+    toast(novo ? "Acesso reativado." : "Acesso desativado.");
+  }catch(e){ toast(erroMsg(e, "alterar o acesso")); }
+}
+
+/* ============================================================
+   DASHBOARD
+============================================================ */
+function viewDashboard(){
+  const total = state.proposals.length;
+  const aceitas = state.proposals.filter(p=>p.status==="aceita");
+  const valorAceito = aceitas.reduce((s,p)=> s + (Number(p.investimento.valor)||0), 0);
+  const recentes = state.proposals.slice().sort((a,b)=>b.createdAt-a.createdAt).slice(0,6);
+  const tipos = ["continuo","avulso","misto"];
+  const porTipo = tipos.map(t=>{
+    const lista = state.proposals.filter(p=>p.tipoContratacao===t);
+    return { t, qtd: lista.length, valor: lista.reduce((s,p)=>s+(Number(p.investimento.valor)||0),0) };
+  });
+
+  return `
+    <div class="page-head">
+      <div><h2>Dashboard</h2><p>Visão geral de clientes e propostas.</p></div>
+      <div style="display:flex;gap:10px">
+        <button class="btn btn-ghost" onclick="recarregar()">↻ Atualizar</button>
+        <button class="btn btn-primary" onclick="goTo('nova')">+ Nova proposta</button>
+      </div>
+    </div>
+    <div class="stat-grid">
+      <div class="stat"><b>Clientes cadastrados</b><div class="v">${state.clients.length}</div></div>
+      <div class="stat"><b>Propostas geradas</b><div class="v">${total}</div></div>
+      <div class="stat"><b>Propostas aceitas</b><div class="v">${aceitas.length}</div></div>
+      <div class="stat"><b>Valor aceito</b><div class="v" style="font-size:1.3rem">${brl(valorAceito)}</div></div>
+    </div>
+    <div class="card">
+      <h3>Propostas por tipo de contratação</h3>
+      <table><thead><tr><th>Tipo</th><th>Propostas</th><th>Valor total</th></tr></thead><tbody>
+        ${porTipo.map(x=>`
+          <tr>
+            <td><span class="badge ${tipoContratacaoBadgeClass(x.t)}">${tipoContratacaoLabel(x.t)}</span></td>
+            <td>${x.qtd}</td>
+            <td>${brl(x.valor)}</td>
+          </tr>`).join("")}
+      </tbody></table>
+    </div>
+    <div class="card">
+      <h3>Propostas recentes</h3>
+      ${recentes.length===0 ? `<div class="empty">Nenhuma proposta gerada ainda. Comece cadastrando um cliente ou criando uma proposta avulsa.</div>` :
+      `<table><thead><tr><th>Cliente</th><th>Título</th><th>Tipo</th><th>Data</th><th>Valor</th><th>Status</th><th></th></tr></thead><tbody>
+        ${recentes.map(p=>`
+          <tr>
+            <td>${esc(p.clienteSnapshot.nome)}${p.clienteSnapshot.empresaGrupo?`<br><span class="hint">${esc(p.clienteSnapshot.empresaGrupo)}</span>`:""}</td>
+            <td>${esc(p.titulo)}</td>
+            <td><span class="badge ${tipoContratacaoBadgeClass(p.tipoContratacao)}">${tipoContratacaoLabel(p.tipoContratacao)}</span></td>
+            <td>${fmtDate(p.dataEmissao)}</td>
+            <td>${brl(p.investimento.valor)}</td>
+            <td><span class="badge badge-${p.status}">${statusLabel(p.status)}</span></td>
+            <td><button class="btn btn-ghost btn-sm" onclick="openPreview('${p.id}')">Ver</button></td>
+          </tr>`).join("")}
+      </tbody></table>`}
+    </div>
+  `;
+}
+function statusLabel(s){ return s==="rascunho"?"Rascunho":s==="enviada"?"Enviada":"Aceita"; }
+function tipoContratacaoBadgeClass(t){ return t==="continuo"?"badge-continuo":t==="avulso"?"badge-avulso":t==="misto"?"badge-misto":"badge-rascunho"; }
+
+/* ============================================================
+   CLIENTES
+============================================================ */
+function viewClientes(){
+  return `
+    <div class="page-head">
+      <div><h2>Clientes</h2><p>Cadastro de clientes para reutilizar na criação de propostas.</p></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn btn-ghost" onclick="toggleImportCard()">⭳ Importar planilha</button>
+        <button class="btn btn-primary" onclick="openClientForm()">+ Novo cliente</button>
+      </div>
+    </div>
+    ${state.importOpen ? importCard() : ""}
+    ${state.clientFormOpen ? clientFormCard() : ""}
+    <div class="card">
+      <h3>Clientes cadastrados</h3>
+      ${state.clients.length===0 ? `<div class="empty">Nenhum cliente cadastrado ainda.</div>` :
+      `<table><thead><tr><th>Destinatário</th><th>Empresa/Grupo</th><th>Local</th><th>Contato</th><th></th></tr></thead><tbody>
+        ${state.clients.map(c=>`
+          <tr>
+            <td>${esc(c.nome)}<br><span class="hint">${c.tipo==='PJ'?'Pessoa Jurídica':'Pessoa Física'}</span></td>
+            <td>${esc(c.empresaGrupo)||"—"}</td>
+            <td>${esc(c.local)}</td>
+            <td>${esc(c.telefone)||"—"}<br><span class="hint">${esc(c.email)||""}</span></td>
+            <td style="white-space:nowrap">
+              <button class="btn btn-ghost btn-sm" onclick="useClientInProposal('${c.id}')">Usar em proposta</button>
+              <button class="btn btn-ghost btn-sm" onclick="editClient('${c.id}')">Editar</button>
+              ${isAdmin()?`<button class="btn btn-danger btn-sm" onclick="deleteClient('${c.id}')">Excluir</button>`:""}
+            </td>
+          </tr>`).join("")}
+      </tbody></table>`}
+    </div>
+  `;
+}
+function clientFormCard(){
+  const editing = state.editingClientId ? state.clients.find(c=>c.id===state.editingClientId) : null;
+  const v = editing || {tipo:"PJ", nome:"", empresaGrupo:"", local:"Rio Branco – Acre", telefone:"", email:"", observacoes:""};
+  return `
+    <div class="card">
+      <h3>${editing? "Editar cliente" : "Novo cliente"}</h3>
+      <div class="field"><label>Tipo</label>
+        <div class="radio-row">
+          <label><input type="radio" name="ctipo" value="PF" ${v.tipo==='PF'?'checked':''} onchange="clientDraftPatch('tipo',this.value)"> Pessoa física</label>
+          <label><input type="radio" name="ctipo" value="PJ" ${v.tipo==='PJ'?'checked':''} onchange="clientDraftPatch('tipo',this.value)"> Pessoa jurídica</label>
+        </div>
+      </div>
+      <div class="form-grid">
+        <div class="field"><label>Nome do destinatário / contato</label><input type="text" id="cf_nome" value="${esc(v.nome)}"></div>
+        <div class="field"><label>Empresa / grupo (opcional)</label><input type="text" id="cf_empresa" value="${esc(v.empresaGrupo)}" placeholder="Ex: Grupo de 5 médicos oftalmologistas"></div>
+        <div class="field"><label>Local</label><input type="text" id="cf_local" value="${esc(v.local)}"></div>
+        <div class="field"><label>Telefone</label><input type="tel" id="cf_tel" value="${esc(v.telefone)}"></div>
+        <div class="field"><label>E-mail</label><input type="email" id="cf_email" value="${esc(v.email)}"></div>
+        <div class="field full"><label>Observações</label><textarea id="cf_obs">${esc(v.observacoes)}</textarea></div>
+      </div>
+      <div style="display:flex;gap:10px">
+        <button class="btn btn-primary" onclick="saveClient()">Salvar cliente</button>
+        <button class="btn btn-ghost" onclick="closeClientForm()">Cancelar</button>
+      </div>
+    </div>
+  `;
+}
+/* ============================================================
+   IMPORTAÇÃO DE CLIENTES POR PLANILHA
+============================================================ */
+const IMPORT_COLUNAS = [
+  {chave:"nome",         titulo:"Nome do contato",  exemplo:"Vandré da Costa Prado", obrigatorio:true},
+  {chave:"tipo",         titulo:"Tipo (PF ou PJ)",  exemplo:"PJ"},
+  {chave:"empresaGrupo", titulo:"Empresa / grupo",  exemplo:"Clínica Vida Ltda"},
+  {chave:"local",        titulo:"Cidade / estado",  exemplo:"Rio Branco – Acre"},
+  {chave:"telefone",     titulo:"Telefone",         exemplo:"(68) 99999-0000"},
+  {chave:"email",        titulo:"E-mail",           exemplo:"contato@clinicavida.com.br"},
+  {chave:"observacoes",  titulo:"Observações",      exemplo:"Indicação do Dr. Pedro"}
+];
+
+/* a biblioteca de planilhas só é baixada quando alguém abre a importação */
+let __xlsxPromise = null;
+function carregarXLSX(){
+  if(typeof XLSX !== "undefined") return Promise.resolve(true);
+  if(__xlsxPromise) return __xlsxPromise;
+  __xlsxPromise = new Promise(function(resolve){
+    const s = document.createElement("script");
+    s.src = "https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js";
+    s.onload = function(){ resolve(true); };
+    s.onerror = function(){ __xlsxPromise = null; resolve(false); };
+    document.head.appendChild(s);
+  });
+  return __xlsxPromise;
+}
+function toggleImportCard(){
+  state.importOpen = !state.importOpen;
+  if(!state.importOpen) state.importPreview = null;
+  if(state.importOpen) carregarXLSX();
+  render();
+}
+async function baixarModeloClientes(){
+  if(!await carregarXLSX()){ toast("Não consegui carregar o componente de planilha. Verifique a internet."); return; }
+  const cabecalho = IMPORT_COLUNAS.map(c=>c.titulo);
+  const exemplo = IMPORT_COLUNAS.map(c=>c.exemplo);
+  const exemplo2 = ["Maria Souza","PF","","Rio Branco – Acre","(68) 98888-0000","maria@email.com",""];
+  const ws = XLSX.utils.aoa_to_sheet([cabecalho, exemplo, exemplo2]);
+  ws["!cols"] = IMPORT_COLUNAS.map(c=>({wch: Math.max(18, c.titulo.length + 4)}));
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, "Clientes");
+  XLSX.writeFile(wb, "modelo-clientes-conteq.xlsx");
+  toast("Modelo baixado. As duas primeiras linhas são exemplo — apague antes de importar.");
+}
+/* normaliza cabeçalho: minúsculo, sem acento, sem pontuação */
+function normalizarChave(s){
+  return String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"")
+    .toLowerCase().replace(/[^a-z0-9]/g,"");
+}
+const IMPORT_SINONIMOS = {
+  nome:["nome","nomedocontato","contato","destinatario","nomedodestinatario","cliente","razaosocial"],
+  tipo:["tipo","tipopfoupj","pfpj","pessoa"],
+  empresaGrupo:["empresagrupo","empresa","grupo","nomefantasia","empresagrupo"],
+  local:["local","cidadeestado","cidade","municipio","localidade"],
+  telefone:["telefone","fone","celular","whatsapp","contatotelefone"],
+  email:["email","emaildecontato","correioeletronico"],
+  observacoes:["observacoes","obs","observacao","notas"]
+};
+function mapearColunas(cabecalho){
+  const mapa = {};
+  cabecalho.forEach((titulo, i)=>{
+    const n = normalizarChave(titulo);
+    for(const chave in IMPORT_SINONIMOS){
+      if(IMPORT_SINONIMOS[chave].indexOf(n) >= 0){ mapa[chave] = i; return; }
+    }
+  });
+  return mapa;
+}
+async function lerPlanilhaClientes(input){
+  const arquivo = input.files && input.files[0];
+  if(!arquivo) return;
+  if(!await carregarXLSX()){ toast("Não consegui carregar o componente de planilha. Verifique a internet."); return; }
+  const leitor = new FileReader();
+  leitor.onload = function(ev){
+    try{
+      const wb = XLSX.read(new Uint8Array(ev.target.result), {type:"array"});
+      const ws = wb.Sheets[wb.SheetNames[0]];
+      const linhas = XLSX.utils.sheet_to_json(ws, {header:1, blankrows:false, defval:""});
+      if(linhas.length < 2){ toast("A planilha não tem linhas de dados."); return; }
+      const mapa = mapearColunas(linhas[0]);
+      if(mapa.nome === undefined){
+        toast("Não achei a coluna de nome. Use a planilha modelo como base.");
+        return;
+      }
+      const existentes = state.clients.map(c=>normalizarChave(c.nome) + "|" + normalizarChave(c.empresaGrupo||""));
+      const novos = [], ignorados = [];
+      for(let i=1;i<linhas.length;i++){
+        const linha = linhas[i];
+        const pega = ch => mapa[ch]!==undefined ? String(linha[mapa[ch]]||"").trim() : "";
+        const nome = pega("nome");
+        if(!nome) continue;
+        const empresaGrupo = pega("empresaGrupo");
+        const assinatura = normalizarChave(nome) + "|" + normalizarChave(empresaGrupo);
+        const tipoBruto = normalizarChave(pega("tipo"));
+        const registro = {
+          nome,
+          empresaGrupo,
+          tipo: (tipoBruto === "pf" || tipoBruto === "pessoafisica") ? "PF" : "PJ",
+          local: pega("local") || "Rio Branco – Acre",
+          telefone: pega("telefone"),
+          email: pega("email"),
+          observacoes: pega("observacoes"),
+          linha: i + 1
+        };
+        if(existentes.indexOf(assinatura) >= 0 || novos.some(n=>normalizarChave(n.nome)+"|"+normalizarChave(n.empresaGrupo) === assinatura)){
+          ignorados.push(registro);
+        } else {
+          novos.push(registro);
+        }
+      }
+      state.importPreview = {novos, ignorados, arquivo: arquivo.name};
+      render();
+    }catch(e){
+      console.error("import", e);
+      toast("Não consegui ler esta planilha. Ela precisa ser .xlsx, .xls ou .csv.");
+    }
+  };
+  leitor.readAsArrayBuffer(arquivo);
+}
+async function confirmarImportacao(){
+  const pv = state.importPreview;
+  if(!pv || !pv.novos.length) return;
+  let gravados = 0, falhas = 0;
+  for(const r of pv.novos){
+    const registro = {
+      id: uid(), createdAt: Date.now(), criadoPor: currentUser?currentUser.uid:"",
+      nome: r.nome, empresaGrupo: r.empresaGrupo, tipo: r.tipo,
+      local: r.local, telefone: r.telefone, email: r.email, observacoes: r.observacoes
+    };
+    const ok = await saveDoc("clients", registro);
+    if(ok){ state.clients.push(registro); gravados++; } else { falhas++; }
+  }
+  state.importPreview = null;
+  state.importOpen = false;
+  render();
+  toast(falhas ? `${gravados} cliente(s) importado(s), ${falhas} falharam.` : `${gravados} cliente(s) importado(s).`);
+}
+function cancelarImportacao(){ state.importPreview = null; render(); }
+function importCard(){
+  const pv = state.importPreview;
+  return `
+    <div class="card" style="border-color:var(--black)">
+      <h3>Importar clientes de uma planilha</h3>
+      <p class="hint" style="margin-bottom:16px">Baixe o modelo, preencha uma linha por cliente e envie de volta. Só a coluna de nome é obrigatória — as demais podem ficar vazias. Aceita .xlsx, .xls e .csv.</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:${pv?'18px':'0'}">
+        <button class="btn btn-ghost" onclick="baixarModeloClientes()">⭳ Baixar planilha modelo</button>
+        <label class="btn btn-primary" style="cursor:pointer">
+          Escolher planilha preenchida
+          <input type="file" accept=".xlsx,.xls,.csv" style="display:none" onchange="lerPlanilhaClientes(this)">
+        </label>
+        <button class="btn btn-ghost" onclick="toggleImportCard()">Fechar</button>
+      </div>
+      ${pv ? `
+        <div class="divider"></div>
+        <p class="hint" style="margin-bottom:10px">Arquivo: <strong>${esc(pv.arquivo)}</strong></p>
+        ${pv.novos.length===0
+          ? `<div class="empty">Nenhum cliente novo encontrado nesta planilha.</div>`
+          : `<table><thead><tr><th>Linha</th><th>Nome</th><th>Empresa / grupo</th><th>Tipo</th><th>Contato</th></tr></thead><tbody>
+              ${pv.novos.slice(0,50).map(r=>`
+                <tr>
+                  <td>${r.linha}</td>
+                  <td>${esc(r.nome)}</td>
+                  <td>${esc(r.empresaGrupo)||"—"}</td>
+                  <td>${r.tipo}</td>
+                  <td>${esc(r.email||r.telefone)||"—"}</td>
+                </tr>`).join("")}
+            </tbody></table>
+            ${pv.novos.length>50?`<p class="hint" style="margin-top:8px">…e mais ${pv.novos.length-50} linha(s).</p>`:""}`}
+        ${pv.ignorados.length?`<p class="hint" style="margin-top:12px"><strong>${pv.ignorados.length}</strong> linha(s) ignorada(s) por já existirem no cadastro: ${pv.ignorados.slice(0,8).map(r=>esc(r.nome)).join(", ")}${pv.ignorados.length>8?"…":""}</p>`:""}
+        <div style="display:flex;gap:10px;margin-top:16px">
+          <button class="btn btn-primary" onclick="confirmarImportacao()" ${pv.novos.length===0?'disabled':''}>Importar ${pv.novos.length} cliente(s)</button>
+          <button class="btn btn-ghost" onclick="cancelarImportacao()">Cancelar</button>
+        </div>
+      ` : ""}
+    </div>
+  `;
+}
+
+let __clientTipoDraft = "PJ";
+function clientDraftPatch(field, val){ if(field==='tipo') __clientTipoDraft = val; }
+function openClientForm(){ state.clientFormOpen = true; state.editingClientId = null; __clientTipoDraft="PJ"; render(); }
+function editClient(id){ state.clientFormOpen = true; state.editingClientId = id; const c=state.clients.find(x=>x.id===id); __clientTipoDraft = c?c.tipo:"PJ"; render(); }
+function closeClientForm(){ state.clientFormOpen = false; state.editingClientId = null; render(); }
+async function saveClient(){
+  const nome = document.getElementById("cf_nome").value.trim();
+  if(!nome){ toast("Informe o nome do destinatário."); return; }
+  const data = {
+    tipo: __clientTipoDraft,
+    nome,
+    empresaGrupo: document.getElementById("cf_empresa").value.trim(),
+    local: document.getElementById("cf_local").value.trim() || "Rio Branco – Acre",
+    telefone: document.getElementById("cf_tel").value.trim(),
+    email: document.getElementById("cf_email").value.trim(),
+    observacoes: document.getElementById("cf_obs").value.trim()
+  };
+  let registro;
+  if (state.editingClientId){
+    const idx = state.clients.findIndex(c=>c.id===state.editingClientId);
+    registro = Object.assign(state.clients[idx], data);
+  } else {
+    registro = Object.assign({id:uid(), createdAt:Date.now(), criadoPor: currentUser?currentUser.uid:""}, data);
+    state.clients.push(registro);
+  }
+  const ok = await saveDoc("clients", registro);
+  if(ok) toast("Cliente salvo.");
+  closeClientForm();
+}
+async function deleteClient(id){
+  if(!confirm("Excluir este cliente? As propostas já geradas não serão afetadas.")) return;
+  const ok = await removeDoc("clients", id);
+  if(ok) state.clients = state.clients.filter(c=>c.id!==id);
+  render();
+}
+function useClientInProposal(id){
+  state.builder = freshBuilder();
+  state.builder.clientMode = "cadastrado";
+  state.builder.clientId = id;
+  const c = state.clients.find(x=>x.id===id);
+  if(c){ state.builder.local = c.local; state.builder.clientSearchText = c.nome; }
+  goTo("nova");
+}
+
+/* ---- autocomplete de cliente na Nova Proposta ---- */
+function renderClientDropdown(){
+  const q = (state.builder.clientSearchText||"").toLowerCase().trim();
+  let matches = state.clients;
+  if(q) matches = state.clients.filter(c => (c.nome+" "+(c.empresaGrupo||"")).toLowerCase().includes(q));
+  matches = matches.slice(0,8);
+  if(matches.length===0){
+    return `<div class="ac-empty">${state.clients.length? "Nenhum cliente encontrado." : "Nenhum cliente cadastrado ainda."} Use o botão “+” para cadastrar.</div>`;
+  }
+  return matches.map(c=>`
+    <div class="ac-item" onmousedown="selectClientFromSearch('${c.id}')">
+      <div class="ac-name">${esc(c.nome)}</div>
+      ${c.empresaGrupo?`<div class="ac-sub">${esc(c.empresaGrupo)}</div>`:""}
+    </div>`).join("");
+}
+function onClientSearchInput(val){
+  state.builder.clientSearchText = val;
+  state.builder.clientId = "";
+  const el = document.getElementById("clientDropdown");
+  if(el){ el.innerHTML = renderClientDropdown(); el.style.display = "block"; }
+}
+function openClientDropdown(){
+  const el = document.getElementById("clientDropdown");
+  if(el){ el.innerHTML = renderClientDropdown(); el.style.display = "block"; }
+}
+function closeClientDropdownDelayed(){
+  setTimeout(()=>{ const el=document.getElementById("clientDropdown"); if(el) el.style.display="none"; }, 160);
+}
+function selectClientFromSearch(id){
+  const c = state.clients.find(x=>x.id===id);
+  if(!c) return;
+  state.builder.clientId = id;
+  state.builder.clientSearchText = c.nome;
+  state.builder.local = c.local;
+  render();
+}
+function toggleQuickAddClient(){ state.quickAddClientOpen = !state.quickAddClientOpen; render(); }
+function quickAddClientForm(){
+  return `
+    <div class="card" style="border-color:var(--black)">
+      <h3>Cadastrar novo cliente</h3>
+      <div class="form-grid">
+        <div class="field"><label>Nome do destinatário / contato</label><input type="text" id="qa_nome" placeholder="Nome"></div>
+        <div class="field"><label>Empresa / grupo (opcional)</label><input type="text" id="qa_empresa" placeholder="Ex: Grupo de 5 médicos oftalmologistas"></div>
+        <div class="field"><label>Local</label><input type="text" id="qa_local" value="Rio Branco – Acre"></div>
+        <div class="field"><label>Telefone</label><input type="tel" id="qa_telefone"></div>
+      </div>
+      <div style="display:flex;gap:10px">
+        <button class="btn btn-primary" onclick="saveQuickAddClient()">Salvar e usar nesta proposta</button>
+        <button class="btn btn-ghost" onclick="toggleQuickAddClient()">Cancelar</button>
+      </div>
+    </div>
+  `;
+}
+async function saveQuickAddClient(){
+  const nome = document.getElementById("qa_nome").value.trim();
+  if(!nome){ toast("Informe o nome do cliente."); return; }
+  const data = {
+    tipo:"PJ",
+    nome,
+    empresaGrupo: document.getElementById("qa_empresa").value.trim(),
+    local: document.getElementById("qa_local").value.trim() || "Rio Branco – Acre",
+    telefone: document.getElementById("qa_telefone").value.trim(),
+    email: "",
+    observacoes: ""
+  };
+  const novo = Object.assign({id:uid(), createdAt:Date.now(), criadoPor: currentUser?currentUser.uid:""}, data);
+  state.clients.push(novo);
+  await saveDoc("clients", novo);
+  state.builder.clientId = novo.id;
+  state.builder.clientSearchText = novo.nome;
+  state.builder.local = novo.local;
+  state.quickAddClientOpen = false;
+  toast("Cliente cadastrado.");
+  render();
+}
+
+/* ============================================================
+   SERVIÇOS
+============================================================ */
+function viewServicos(){
+  return `
+    <div class="page-head">
+      <div><h2>Serviços</h2><p>Biblioteca de serviços reutilizáveis em qualquer proposta. Serviços únicos para um cliente específico são criados direto na tela de "Nova proposta" e não ficam salvos aqui.</p></div>
+      ${isAdmin()?`<button class="btn btn-primary" onclick="openServiceForm()">+ Novo serviço</button>`:""}
+    </div>
+    ${state.serviceFormOpen && isAdmin() ? serviceFormCard() : ""}
+    <div class="card">
+      <h3>Serviços cadastrados</h3>
+      ${state.services.length===0 ? `<div class="empty">Nenhum serviço cadastrado ainda.</div>` : state.services.map(s=>serviceRow(s)).join("")}
+    </div>
+  `;
+}
+function serviceRow(s){
+  const cond = (s.condicoesGerais||[]).filter(Boolean);
+  return `
+    <div class="svc-pick" style="margin-bottom:10px">
+      <div style="flex:1">
+        <div class="t">${esc(s.titulo)}</div>
+        <ul style="margin:6px 0 0 18px;font-size:.86rem;color:var(--muted)">
+          ${s.itens.filter(Boolean).map(i=>`<li>${esc(i)}</li>`).join("")}
+        </ul>
+        ${cond.length ? `<div class="hint" style="margin-top:8px"><b style="color:var(--gray-700)">Condições gerais:</b> ${cond.map(esc).join(" ")}</div>` : ""}
+      </div>
+      <div style="display:flex;gap:6px;flex-shrink:0">
+        ${isAdmin()?`
+          <button class="btn btn-ghost btn-sm" onclick="editService('${s.id}')">Editar</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteService('${s.id}')">Excluir</button>
+        `:""}
+      </div>
+    </div>`;
+}
+function serviceFormCard(){
+  const editing = state.editingServiceId ? state.services.find(s=>s.id===state.editingServiceId) : null;
+  const v = editing || {titulo:"", itens:[""], condicoesGerais:[""]};
+  window.__svcDraftItens = v.itens.length ? v.itens.slice() : [""];
+  window.__svcDraftCondicoes = (v.condicoesGerais && v.condicoesGerais.length) ? v.condicoesGerais.slice() : [""];
+  return `
+    <div class="card">
+      <h3>${editing?"Editar serviço":"Novo serviço"}</h3>
+      <div class="field full"><label>Título do serviço</label><input type="text" id="sf_titulo" value="${esc(v.titulo)}" placeholder="Ex: Contabilidade mensal completa"></div>
+      <div class="field full">
+        <label>Itens / entregas</label>
+        <div class="list-editor" id="sf_itens">${svcItensRows()}</div>
+        <button type="button" class="add-row-btn" onclick="svcAddItem()">+ adicionar item</button>
+      </div>
+      <div class="field full">
+        <label>Condições gerais</label>
+        <p class="hint" style="margin:-2px 0 8px">Cláusulas específicas deste serviço, incluídas automaticamente na proposta quando ele for selecionado. Ex: "Não estão incluídos custos de terceiros, tais como taxas de Junta Comercial, emolumentos cartorários, taxas de licenciamento e projetos de engenharia/arquitetura, que serão suportados pela contratante;" ou "O cliente disponibilizará documentos e informações necessários nos prazos acordados;"</p>
+        <div class="list-editor" id="sf_condicoes">${svcCondicoesRows()}</div>
+        <button type="button" class="add-row-btn" onclick="svcAddCondicao()">+ adicionar condição</button>
+      </div>
+      <div style="display:flex;gap:10px;margin-top:6px">
+        <button class="btn btn-primary" onclick="saveService()">Salvar serviço</button>
+        <button class="btn btn-ghost" onclick="closeServiceForm()">Cancelar</button>
+      </div>
+    </div>
+  `;
+}
+function svcItensRows(){
+  return window.__svcDraftItens.map((it,i)=>`
+    <div class="list-row">
+      <input type="text" value="${esc(it)}" oninput="window.__svcDraftItens[${i}]=this.value">
+      <button class="iconbtn" onclick="svcRemoveItem(${i})" title="remover">✕</button>
+    </div>`).join("");
+}
+function svcAddItem(){ window.__svcDraftItens.push(""); document.getElementById("sf_itens").innerHTML = svcItensRows(); }
+function svcRemoveItem(i){ window.__svcDraftItens.splice(i,1); if(window.__svcDraftItens.length===0) window.__svcDraftItens.push(""); document.getElementById("sf_itens").innerHTML = svcItensRows(); }
+function svcCondicoesRows(){
+  return window.__svcDraftCondicoes.map((it,i)=>`
+    <div class="list-row">
+      <input type="text" value="${esc(it)}" oninput="window.__svcDraftCondicoes[${i}]=this.value">
+      <button class="iconbtn" onclick="svcRemoveCondicao(${i})" title="remover">✕</button>
+    </div>`).join("");
+}
+function svcAddCondicao(){ window.__svcDraftCondicoes.push(""); document.getElementById("sf_condicoes").innerHTML = svcCondicoesRows(); }
+function svcRemoveCondicao(i){ window.__svcDraftCondicoes.splice(i,1); if(window.__svcDraftCondicoes.length===0) window.__svcDraftCondicoes.push(""); document.getElementById("sf_condicoes").innerHTML = svcCondicoesRows(); }
+function openServiceForm(){ state.serviceFormOpen = true; state.editingServiceId = null; render(); }
+function editService(id){ state.serviceFormOpen = true; state.editingServiceId = id; render(); }
+function closeServiceForm(){ state.serviceFormOpen = false; state.editingServiceId = null; render(); }
+async function saveService(){
+  const titulo = document.getElementById("sf_titulo").value.trim();
+  if(!titulo){ toast("Informe o título do serviço."); return; }
+  const data = {
+    tipo: "padrao",
+    titulo,
+    itens: window.__svcDraftItens.map(i=>i.trim()).filter(Boolean),
+    condicoesGerais: window.__svcDraftCondicoes.map(i=>i.trim()).filter(Boolean)
+  };
+  let registro;
+  if (state.editingServiceId){
+    const idx = state.services.findIndex(s=>s.id===state.editingServiceId);
+    registro = Object.assign(state.services[idx], data);
+  } else {
+    registro = Object.assign({id:uid(), createdAt:Date.now()}, data);
+    state.services.push(registro);
+  }
+  const ok = await saveDoc("services", registro);
+  if(ok) toast("Serviço salvo.");
+  closeServiceForm();
+}
+async function deleteService(id){
+  if(!confirm("Excluir este serviço da biblioteca?")) return;
+  const ok = await removeDoc("services", id);
+  if(ok) state.services = state.services.filter(s=>s.id!==id);
+  render();
+}
+
+/* ============================================================
+   NOVA PROPOSTA (builder)
+============================================================ */
+function viewNovaProposta(){
+  const b = state.builder;
+  const padraoServices = state.services;
+  return `
+    <div class="page-head">
+      <div><h2>Nova proposta</h2><p>Monte a proposta reaproveitando os dados institucionais da Conteq.</p></div>
+    </div>
+
+    <div class="card">
+      <div class="section-title"><span class="num">1</span>Cliente</div>
+      <div class="radio-row" style="margin-bottom:14px">
+        <label><input type="radio" name="clientMode" value="cadastrado" ${b.clientMode==='cadastrado'?'checked':''} onchange="builderPatch('clientMode', this.value)"> Usar cliente cadastrado</label>
+        <label><input type="radio" name="clientMode" value="avulso" ${b.clientMode==='avulso'?'checked':''} onchange="builderPatch('clientMode', this.value)"> Cliente avulso (não cadastrar)</label>
+      </div>
+      ${b.clientMode==='cadastrado' ? `
+        <div class="field ac-wrap" style="max-width:460px">
+          <label>Cliente cadastrado</label>
+          <div style="display:flex;gap:8px;align-items:flex-start">
+            <div style="position:relative;flex:1">
+              <input type="text" id="bf_clientSearch" placeholder="Digite o nome do cliente..." autocomplete="off"
+                value="${esc(b.clientSearchText)}"
+                oninput="onClientSearchInput(this.value)"
+                onfocus="openClientDropdown()"
+                onblur="closeClientDropdownDelayed()">
+              <div id="clientDropdown" class="ac-dropdown" style="display:none">${renderClientDropdown()}</div>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" style="padding:9px 14px" onclick="toggleQuickAddClient()" title="Cadastrar novo cliente">+</button>
+          </div>
+          ${b.clientId ? `<p class="hint" style="margin-top:6px">Selecionado: <strong>${esc((state.clients.find(c=>c.id===b.clientId)||{}).nome||"")}</strong></p>` : ""}
+        </div>
+        ${state.quickAddClientOpen ? quickAddClientForm() : ""}
+        ${state.clients.length===0?`<p class="hint">Nenhum cliente cadastrado ainda — use o botão "+" para cadastrar, ou use o modo avulso.</p>`:""}
+      ` : `
+        <div class="form-grid">
+          <div class="field"><label>Nome do destinatário</label><input type="text" id="bf_manualNome" value="${esc(b.manualNome)}" oninput="builderPatchSilent('manualNome', this.value)"></div>
+          <div class="field"><label>Empresa / grupo (opcional)</label><input type="text" id="bf_manualEmpresa" value="${esc(b.manualEmpresa)}" oninput="builderPatchSilent('manualEmpresa', this.value)"></div>
+          <div class="field"><label>Local</label><input type="text" id="bf_manualLocal" value="${esc(b.manualLocal)}" oninput="builderPatchSilent('manualLocal', this.value)"></div>
+        </div>
+      `}
+    </div>
+
+    <div class="card">
+      <div class="section-title"><span class="num">2</span>Tipo de contratação</div>
+      <div class="radio-row">
+        <label><input type="radio" name="tipoContratacao" value="continuo" ${b.tipoContratacao==='continuo'?'checked':''} onchange="setTipoContratacao(this.value)"> Contínuo / mensal</label>
+        <label><input type="radio" name="tipoContratacao" value="avulso" ${b.tipoContratacao==='avulso'?'checked':''} onchange="setTipoContratacao(this.value)"> Avulso / pontual</label>
+        <label><input type="radio" name="tipoContratacao" value="misto" ${b.tipoContratacao==='misto'?'checked':''} onchange="setTipoContratacao(this.value)"> Misto</label>
+      </div>
+      <p class="hint" style="margin-top:10px">Define também o título e o subtítulo padrão da proposta.</p>
+    </div>
+
+    <div class="card">
+      <div class="section-title"><span class="num">3</span>Dados da proposta</div>
+      <div class="form-grid">
+        <div class="field full"><label>Título / assunto</label><input type="text" id="bf_titulo" value="${esc(b.titulo)}" placeholder="Ex: Assessoria contábil e jurídica para..." oninput="builderPatchSilent('titulo', this.value)">
+          <p class="hint">Já vem preenchido conforme o tipo de contratação — edite se quiser.</p>
+        </div>
+        <div class="field full"><label>Subtítulo</label><input type="text" id="bf_subtitulo" value="${esc(b.subtitulo)}" oninput="builderPatchSilent('subtitulo', this.value)">
+          <button type="button" class="add-row-btn" style="margin-top:8px;align-self:flex-start" onclick="restaurarTitulosPadrao()">restaurar título e subtítulo padrão</button>
+        </div>
+        <div class="field"><label>Data de emissão</label><input type="date" id="bf_data" value="${b.dataEmissao}" oninput="builderPatchSilent('dataEmissao', this.value)"></div>
+        <div class="field"><label>Validade</label>
+          <select onchange="builderPatchSilent('validadeDias', this.value)">
+            ${[15,30,45,60].map(d=>`<option value="${d}" ${Number(b.validadeDias)===d?'selected':''}>${d} dias</option>`).join("")}
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title"><span class="num">4</span>Plano e honorários</div>
+      ${calculatorCard()}
+      <div class="form-grid">
+        <div class="field"><label>Valor (R$)</label><input type="text" inputmode="decimal" id="bf_valor" placeholder="Ex: 1000 ou 1000,00" value="${esc(b.valor)}" oninput="builderPatchSilent('valor', this.value)"></div>
+        <div class="field"><label>Periodicidade</label>
+          <select id="bf_periodicidade" onchange="builderPatchSilent('periodicidade', this.value)">
+            <option value="mensal" ${b.periodicidade==='mensal'?'selected':''}>Mensal</option>
+            <option value="unico" ${b.periodicidade==='unico'?'selected':''}>Valor único</option>
+            <option value="anual" ${b.periodicidade==='anual'?'selected':''}>Anual</option>
+          </select>
+        </div>
+        <div class="field full"><label>Observação complementar (opcional)</label><textarea id="bf_complemento" oninput="builderPatchSilent('complemento', this.value)">${esc(b.complemento)}</textarea></div>
+      </div>
+    </div>
+
+    ${avulsosCard()}
+
+    <div class="card">
+      <div class="section-title"><span class="num">6</span>Escopo dos serviços (complementar)</div>
+      <p class="hint" style="margin:-4px 0 14px">${b.calc.planoCod ? "O escopo do plano escolhido na seção 4 já entra sozinho na proposta. Use esta seção só para acrescentar o que o plano não cobre." : "Use esta seção para montar o escopo item a item, ou escolha um plano na seção 4 e o escopo dele entra automaticamente."}</p>
+      <label style="font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600">Serviços da biblioteca</label>
+      <p class="hint" style="margin:4px 0 10px">Ao marcar um serviço, você pode remover ou adicionar itens só para esta proposta — a biblioteca não é alterada.</p>
+      <div style="margin-top:8px;margin-bottom:16px">
+        ${padraoServices.length===0?`<div class="empty">Nenhum serviço cadastrado na biblioteca.</div>`:
+        padraoServices.map(s=>{
+          const selected = !!b.padraoSelections[s.id];
+          return `
+          <div class="svc-pick-block">
+            <label class="svc-pick ${selected?'checked':''}">
+              <input type="checkbox" ${selected?'checked':''} onchange="togglePadrao('${s.id}')">
+              <div style="flex:1"><div class="t">${esc(s.titulo)}</div>
+              ${!selected?`<div class="hint">${s.itens.slice(0,3).join(" · ")}</div>`:""}</div>
+            </label>
+            ${selected?`
+              <div class="padrao-items-edit">
+                <div class="list-editor" id="padraoItems_${s.id}">${padraoItemsRows(s.id)}</div>
+                <button type="button" class="add-row-btn" onclick="padraoAddItem('${s.id}')">+ adicionar item só nesta proposta</button>
+              </div>
+            `:""}
+          </div>`;
+        }).join("")}
+      </div>
+      <label style="font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600">Serviços personalizados (únicos para esta proposta, não salvos na biblioteca)</label>
+      <div style="margin-top:8px">
+        ${b.customServices.length===0?"":b.customServices.map((s,i)=>`
+          <div class="builder-svc-item">
+            <div class="row1"><b>${esc(s.titulo)}</b>
+            <button class="iconbtn" onclick="removeCustomService(${i})">✕</button></div>
+            <ul>${s.itens.filter(Boolean).map(it=>`<li>${esc(it)}</li>`).join("")}</ul>
+          </div>`).join("")}
+        ${customServiceDraftForm()}
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title"><span class="num">7</span>Condições comerciais</div>
+      <p class="hint" style="margin:-4px 0 14px">São as perguntas que o cliente faz depois de receber a proposta. Deixe em branco o que não se aplica — o que ficar vazio não aparece no documento.</p>
+      <div class="form-grid">
+        <div class="field"><label>Forma de pagamento</label>
+          <select onchange="comercialPatch('formaPagamento', this.value)">
+            ${["", "PIX", "Boleto bancário", "Transferência bancária", "PIX ou boleto", "Cartão de crédito"].map(o=>`<option value="${esc(o)}" ${b.comercial.formaPagamento===o?'selected':''}>${o||"Não informar"}</option>`).join("")}
+          </select>
+        </div>
+        <div class="field"><label>Dia de vencimento</label>
+          <select onchange="comercialPatch('diaVencimento', this.value)">
+            <option value="">Não informar</option>
+            ${[5,10,15,20,25,30].map(d=>`<option value="${d}" ${String(b.comercial.diaVencimento)===String(d)?'selected':''}>Dia ${d}</option>`).join("")}
+          </select>
+        </div>
+        <div class="field"><label>Início dos trabalhos</label>
+          <input type="text" value="${esc(b.comercial.inicioVigencia)}" placeholder="Ex: imediatamente após o aceite" oninput="comercialPatchSilent('inicioVigencia', this.value)">
+        </div>
+        <div class="field"><label>13º honorário</label>
+          <select onchange="comercialPatch('decimoTerceiro', this.value)">
+            ${["", "Não incluso", "Incluso, devido em dezembro", "Devido em dezembro, conforme praxe contábil"].map(o=>`<option value="${esc(o)}" ${b.comercial.decimoTerceiro===o?'selected':''}>${o||"Não informar"}</option>`).join("")}
+          </select>
+        </div>
+        <div class="field full"><label>Reajuste</label>
+          <select onchange="comercialPatch('reajuste', this.value)">
+            ${["", "Reajuste anual pelo IPCA", "Reajuste anual pelo IGP-M", "Reajuste anual conforme negociação entre as partes", "Sem reajuste no primeiro ano"].map(o=>`<option value="${esc(o)}" ${b.comercial.reajuste===o?'selected':''}>${o||"Não informar"}</option>`).join("")}
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title"><span class="num">8</span>O projeto <span style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--muted)">· opcional</span></div>
+      <p class="hint" style="margin:-4px 0 10px">Em branco, esta seção não aparece na proposta. O botão monta um texto a partir do tipo de contratação, do regime e dos serviços já selecionados.</p>
+      <div class="field full"><label>Contexto / descrição do projeto</label>
+        <textarea id="bf_contexto" oninput="builderPatchSilent('contexto', this.value)" style="min-height:90px">${esc(b.contexto)}</textarea>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button type="button" class="add-row-btn" onclick="usarContextoPadrao()">gerar texto automático</button>
+        ${b.contexto?`<button type="button" class="add-row-btn" onclick="limparContexto()">limpar</button>`:""}
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title"><span class="num">9</span>Condições gerais</div>
+      <div class="list-editor" id="condicoesEditor">${condicoesRows()}</div>
+      <button type="button" class="add-row-btn" onclick="addCondicao()">+ adicionar condição</button>
+    </div>
+
+    <div style="display:flex;gap:12px;margin-top:10px">
+      <button class="btn btn-primary" onclick="gerarProposta()">Gerar proposta</button>
+      <button class="btn btn-ghost" onclick="resetBuilder()">Limpar formulário</button>
+    </div>
+  `;
+}
+
+/* --- builder helpers --- */
+function builderPatch(field, val){ state.builder[field] = val; render(); }
+function builderPatchSilent(field, val){ state.builder[field] = val; }
+
+function setTipoContratacao(val){
+  const b = state.builder;
+  const padroes = Object.keys(TITULOS_PADRAO).map(k=>TITULOS_PADRAO[k]);
+  const tituloEhPadrao = !String(b.titulo||"").trim() || padroes.some(p=>p.titulo===b.titulo);
+  const subEhPadrao = !String(b.subtitulo||"").trim() || padroes.some(p=>p.subtitulo===b.subtitulo);
+  b.tipoContratacao = val;
+  if(tituloEhPadrao) b.titulo = TITULOS_PADRAO[val].titulo;
+  if(subEhPadrao) b.subtitulo = TITULOS_PADRAO[val].subtitulo;
+  render();
+}
+function restaurarTitulosPadrao(){
+  const b = state.builder;
+  const p = TITULOS_PADRAO[b.tipoContratacao] || TITULOS_PADRAO.continuo;
+  b.titulo = p.titulo;
+  b.subtitulo = p.subtitulo;
+  render();
+  toast("Título e subtítulo padrão restaurados.");
+}
+function gerarContextoPadrao(){
+  const b = state.builder;
+  const snap = resolveClienteSnapshot();
+  const nome = snap ? (snap.empresaGrupo || snap.nome) : "a contratante";
+  const servicos = [];
+  Object.keys(b.padraoSelections).forEach(id=>{
+    const s = state.services.find(x=>x.id===id);
+    if(s) servicos.push(s.titulo.toLowerCase());
+  });
+  b.customServices.forEach(s=> servicos.push(s.titulo.toLowerCase()));
+  b.avulsosSelecionados.forEach(s=> servicos.push(s.titulo.toLowerCase()));
+  const listaServ = servicos.length ? servicos.join(", ") : "os serviços descritos no escopo desta proposta";
+  let txt;
+  if(b.tipoContratacao==="avulso"){
+    txt = `Esta proposta tem por objeto a execução de serviços contábeis pontuais para ${nome}, compreendendo ${listaServ}`;
+  } else if(b.tipoContratacao==="misto"){
+    txt = `Esta proposta tem por objeto a prestação continuada de serviços contábeis a ${nome}, somada à execução de serviços pontuais, compreendendo ${listaServ}`;
+  } else {
+    txt = `Esta proposta tem por objeto a prestação continuada de serviços contábeis a ${nome}, compreendendo ${listaServ}`;
+  }
+  if(b.calc.planoCod) txt += `, considerando o enquadramento em ${regimeLabel(b.calc.grupo)}`;
+  txt += ". O trabalho é conduzido sob responsabilidade técnica única, reunindo atuação contábil e jurídica, com acompanhamento direto e prazos acordados com a contratante.";
+  return txt;
+}
+function usarContextoPadrao(){
+  state.builder.contexto = gerarContextoPadrao();
+  render();
+  toast("Texto gerado — edite à vontade.");
+}
+function limparContexto(){
+  state.builder.contexto = "";
+  render();
+}
+
+function condicoesRows(){
+  const c = state.builder.condicoes;
+  return c.map((item,i)=>`
+    <div class="list-row">
+      <input type="text" value="${esc(item)}" oninput="state.builder.condicoes[${i}]=this.value">
+      <button class="iconbtn" onclick="removeCondicao(${i})">✕</button>
+    </div>`).join("");
+}
+function addCondicao(){ state.builder.condicoes.push(""); document.getElementById("condicoesEditor").innerHTML = condicoesRows(); }
+function removeCondicao(i){ state.builder.condicoes.splice(i,1); document.getElementById("condicoesEditor").innerHTML = condicoesRows(); }
+
+function mergeCondicoes(lista){
+  (lista||[]).forEach(c=>{
+    c = c.trim();
+    if(c && !state.builder.condicoes.includes(c)) state.builder.condicoes.push(c);
+  });
+}
+function togglePadrao(id){
+  if(state.builder.padraoSelections[id]){
+    delete state.builder.padraoSelections[id];
+  } else {
+    const s = state.services.find(x=>x.id===id);
+    if(!s) return;
+    state.builder.padraoSelections[id] = {itens: s.itens.slice(), condicoesGerais: (s.condicoesGerais||[]).slice()};
+    mergeCondicoes(s.condicoesGerais);
+  }
+  render();
+}
+function padraoItemsRows(id){
+  const sel = state.builder.padraoSelections[id];
+  if(!sel) return "";
+  if(sel.itens.length===0) return `<p class="hint" style="margin:2px 0">Nenhum item — adicione abaixo.</p>`;
+  return sel.itens.map((it,i)=>`
+    <div class="list-row">
+      <input type="text" value="${esc(it)}" oninput="state.builder.padraoSelections['${id}'].itens[${i}]=this.value">
+      <button class="iconbtn" onclick="padraoRemoveItem('${id}',${i})" title="remover só desta proposta">✕</button>
+    </div>`).join("");
+}
+function padraoAddItem(id){
+  const sel = state.builder.padraoSelections[id];
+  if(!sel) return;
+  sel.itens.push("");
+  document.getElementById("padraoItems_"+id).innerHTML = padraoItemsRows(id);
+}
+function padraoRemoveItem(id,i){
+  const sel = state.builder.padraoSelections[id];
+  if(!sel) return;
+  sel.itens.splice(i,1);
+  document.getElementById("padraoItems_"+id).innerHTML = padraoItemsRows(id);
+}
+function customServiceDraftForm(){
+  const d = state.builder.customServiceDraft;
+  return `
+    <div class="builder-svc-item" style="border-style:dashed;border-color:var(--line);background:var(--paper)">
+      <div class="field"><label>Título</label><input type="text" id="csd_titulo" value="${esc(d.titulo)}" oninput="state.builder.customServiceDraft.titulo=this.value"></div>
+      <label class="hint" style="display:block;margin-bottom:4px">Itens / entregas</label>
+      <div class="list-editor" id="csdItens">${csdItensRows()}</div>
+      <button type="button" class="add-row-btn" onclick="csdAddItem()">+ adicionar item</button>
+      <label class="hint" style="display:block;margin:12px 0 4px">Condições gerais deste serviço (opcional)</label>
+      <div class="list-editor" id="csdCondicoes">${csdCondicoesRows()}</div>
+      <button type="button" class="add-row-btn" onclick="csdAddCondicao()">+ adicionar condição</button>
+      <div style="margin-top:10px"><button class="btn btn-ghost btn-sm" onclick="addCustomService()">+ Adicionar serviço personalizado à proposta</button></div>
+    </div>
+  `;
+}
+function csdItensRows(){
+  return state.builder.customServiceDraft.itens.map((it,i)=>`
+    <div class="list-row">
+      <input type="text" value="${esc(it)}" oninput="state.builder.customServiceDraft.itens[${i}]=this.value">
+      <button class="iconbtn" onclick="csdRemoveItem(${i})">✕</button>
+    </div>`).join("");
+}
+function csdAddItem(){ state.builder.customServiceDraft.itens.push(""); document.getElementById("csdItens").innerHTML = csdItensRows(); }
+function csdRemoveItem(i){ state.builder.customServiceDraft.itens.splice(i,1); if(state.builder.customServiceDraft.itens.length===0) state.builder.customServiceDraft.itens.push(""); document.getElementById("csdItens").innerHTML = csdItensRows(); }
+function csdCondicoesRows(){
+  return state.builder.customServiceDraft.condicoesGerais.map((it,i)=>`
+    <div class="list-row">
+      <input type="text" value="${esc(it)}" oninput="state.builder.customServiceDraft.condicoesGerais[${i}]=this.value">
+      <button class="iconbtn" onclick="csdRemoveCondicao(${i})">✕</button>
+    </div>`).join("");
+}
+function csdAddCondicao(){ state.builder.customServiceDraft.condicoesGerais.push(""); document.getElementById("csdCondicoes").innerHTML = csdCondicoesRows(); }
+function csdRemoveCondicao(i){ state.builder.customServiceDraft.condicoesGerais.splice(i,1); if(state.builder.customServiceDraft.condicoesGerais.length===0) state.builder.customServiceDraft.condicoesGerais.push(""); document.getElementById("csdCondicoes").innerHTML = csdCondicoesRows(); }
+function addCustomService(){
+  const d = state.builder.customServiceDraft;
+  if(!d.titulo.trim()){ toast("Informe o título do serviço personalizado."); return; }
+  const condicoesGerais = d.condicoesGerais.map(i=>i.trim()).filter(Boolean);
+  state.builder.customServices.push({titulo:d.titulo.trim(), itens:d.itens.map(i=>i.trim()).filter(Boolean), condicoesGerais});
+  mergeCondicoes(condicoesGerais);
+  state.builder.customServiceDraft = {titulo:"", itens:[""], condicoesGerais:[""]};
+  render();
+}
+function removeCustomService(i){ state.builder.customServices.splice(i,1); render(); }
+function toggleRateio(checked){ state.builder.rateioAtivo = checked; render(); }
+function comercialPatch(campo, val){ state.builder.comercial[campo] = val; render(); }
+function comercialPatchSilent(campo, val){ state.builder.comercial[campo] = val; }
+function resetBuilder(){ if(confirm("Limpar todos os campos desta proposta?")){ state.builder = freshBuilder(); render(); } }
+
+/* --- gerar proposta --- */
+function resolveClienteSnapshot(){
+  const b = state.builder;
+  if (b.clientMode==="cadastrado"){
+    const c = state.clients.find(x=>x.id===b.clientId);
+    if(!c) return null;
+    return {nome:c.nome, empresaGrupo:c.empresaGrupo, local: b.local || c.local};
+  }
+  if(!b.manualNome.trim()) return null;
+  return {nome:b.manualNome.trim(), empresaGrupo:b.manualEmpresa.trim(), local:b.manualLocal.trim()||"Rio Branco – Acre"};
+}
+async function gerarProposta(){
+  const b = state.builder;
+  const snapshot = resolveClienteSnapshot();
+  if(!snapshot){ toast("Selecione um cliente cadastrado ou preencha os dados do cliente avulso."); return; }
+  if(!b.titulo.trim()){ toast("Informe o título/assunto da proposta."); return; }
+
+  const servicos = [];
+  Object.keys(b.padraoSelections).forEach(id=>{
+    const s = state.services.find(x=>x.id===id);
+    const sel = b.padraoSelections[id];
+    if(s) servicos.push({tipo:"padrao", titulo:s.titulo, itens: sel.itens.map(i=>i.trim()).filter(Boolean)});
+  });
+  b.customServices.forEach(s=> servicos.push({tipo:"personalizado", titulo:s.titulo, itens:s.itens.slice()}));
+
+  const proposal = {
+    id: uid(),
+    clientId: b.clientMode==="cadastrado" ? (b.clientId||null) : null,
+    clienteSnapshot: snapshot,
+    tipoContratacao: b.tipoContratacao,
+    titulo: b.titulo.trim(),
+    subtitulo: b.subtitulo.trim(),
+    local: snapshot.local,
+    dataEmissao: b.dataEmissao,
+    validadeDias: Number(b.validadeDias)||30,
+    contexto: b.contexto.trim(),
+    comercial: Object.assign({}, b.comercial),
+    plano: planoSnapshot(),
+    servicos,
+    investimento: {
+      valor: parseValor(b.valor),
+      periodicidade: b.periodicidade,
+      complemento: b.complemento.trim(),
+      rateio: { ativo: b.rateioAtivo, numSocios: Number(b.rateioSocios)||2 },
+      avulsos: {
+        itens: b.avulsosSelecionados.map(x=>({titulo:x.titulo, categoria:x.categoria, complexidade:x.complexidade, prazo:x.prazo||"", valor:Number(x.valor)||0})),
+        total: avulsosTotal()
+      }
+    },
+    condicoes: b.condicoes.map(c=>c.trim()).filter(Boolean),
+    status: "rascunho",
+    dataAceite: null,
+    createdAt: Date.now()
+  };
+
+  proposal.criadoPor = currentUser ? currentUser.uid : "";
+  proposal.criadoPorNome = currentUser ? (currentUser.nome || currentUser.email) : "";
+  state.proposals.push(proposal);
+  await saveDoc("proposals", proposal);
+  toast("Proposta gerada com sucesso.");
+  state.builder = freshBuilder();
+  openPreview(proposal.id);
+  goTo("propostas");
+}
+
+/* ============================================================
+   PROPOSTAS (lista + preview)
+============================================================ */
+/* dias restantes de validade; negativo = vencida */
+function diasDeValidade(p){
+  if(!p.dataEmissao) return null;
+  const emissao = new Date(p.dataEmissao + "T00:00:00");
+  const limite = new Date(emissao.getTime() + (Number(p.validadeDias)||30)*86400000);
+  const hoje = new Date(); hoje.setHours(0,0,0,0);
+  return Math.round((limite - hoje)/86400000);
+}
+function validadeTag(p){
+  if(p.status !== "enviada") return "";
+  const d = diasDeValidade(p);
+  if(d === null) return "";
+  if(d < 0) return `<span class="validade vencida">Validade vencida há ${Math.abs(d)} ${Math.abs(d)===1?'dia':'dias'}</span>`;
+  if(d <= 5) return `<span class="validade vencendo">Vence em ${d} ${d===1?'dia':'dias'}</span>`;
+  return "";
+}
+function viewPropostas(){
+  const list = state.proposals.slice().sort((a,b)=>b.createdAt-a.createdAt);
+  const vencendo = list.filter(p=>p.status==="enviada" && diasDeValidade(p)!==null && diasDeValidade(p)<=5);
+  return `
+    <div class="page-head">
+      <div><h2>Propostas</h2><p>Todas as propostas geradas.</p></div>
+      <div style="display:flex;gap:10px">
+        <button class="btn btn-ghost" onclick="recarregar()">↻ Atualizar</button>
+        <button class="btn btn-primary" onclick="goTo('nova')">+ Nova proposta</button>
+      </div>
+    </div>
+    ${vencendo.length?`<div class="banner banner-warn"><b>${vencendo.length} proposta${vencendo.length>1?'s':''} enviada${vencendo.length>1?'s':''} com validade vencendo.</b>${vencendo.map(p=>esc(p.clienteSnapshot.nome)).join(", ")} — vale uma ligação antes de perder o prazo.</div>`:""}
+    <div class="card">
+      ${list.length===0?`<div class="empty">Nenhuma proposta gerada ainda.</div>`:
+      `<table><thead><tr><th>Cliente</th><th>Título</th><th>Tipo</th><th>Data</th><th>Valor</th><th>Status</th><th></th></tr></thead><tbody>
+        ${list.map(p=>`
+          <tr>
+            <td>${esc(p.clienteSnapshot.nome)}${p.clienteSnapshot.empresaGrupo?`<br><span class="hint">${esc(p.clienteSnapshot.empresaGrupo)}</span>`:""}</td>
+            <td>${esc(p.titulo)}</td>
+            <td><span class="badge ${tipoContratacaoBadgeClass(p.tipoContratacao)}">${tipoContratacaoLabel(p.tipoContratacao)}</span></td>
+            <td>${fmtDate(p.dataEmissao)}</td>
+            <td>${brl(p.investimento.valor)}<span class="hint"> /${periodLabel(p.investimento.periodicidade)}</span></td>
+            <td>
+              <span class="badge badge-${p.status}">${statusLabel(p.status)}</span>
+              ${validadeTag(p)}
+              ${p.aceite && p.aceite.nome?`<span class="validade aceita">Aceita por ${esc(p.aceite.nome)}</span>`:""}
+            </td>
+            <td style="white-space:nowrap">
+              <button class="btn btn-ghost btn-sm" onclick="openPreview('${p.id}')">Ver</button>
+              ${p.publicToken
+                ? `<button class="btn btn-ghost btn-sm" onclick="copiarLink('${p.id}')">Copiar link</button>`
+                : `<button class="btn btn-primary btn-sm" onclick="publicarProposta('${p.id}')">Gerar link</button>`}
+              ${p.status==="rascunho"?`<button class="btn btn-ghost btn-sm" onclick="setStatus('${p.id}','enviada')">Marcar enviada</button>`:""}
+              ${p.status==="enviada"?`<button class="btn btn-ghost btn-sm" onclick="setStatus('${p.id}','aceita')">Marcar aceita</button>`:""}
+              <button class="btn btn-ghost btn-sm" onclick="duplicateProposal('${p.id}')">Duplicar</button>
+              ${isAdmin()?`<button class="btn btn-danger btn-sm" onclick="deleteProposal('${p.id}')">Excluir</button>`:""}
+            </td>
+          </tr>`).join("")}
+      </tbody></table>`}
+    </div>
+  `;
+}
+
+/* ---------- status direto na lista ---------- */
+async function setStatus(id, status){
+  const p = state.proposals.find(x=>x.id===id);
+  if(!p) return;
+  p.status = status;
+  if(status==="aceita" && !p.dataAceite) p.dataAceite = new Date().toISOString().slice(0,10);
+  await saveDoc("proposals", p);
+  render();
+  toast("Status atualizado: " + statusLabel(status));
+}
+
+/* ---------- link público da proposta ---------- */
+function linkDaProposta(token){
+  return location.origin + "/proposta.html?p=" + token;
+}
+async function publicarProposta(id){
+  const p = state.proposals.find(x=>x.id===id);
+  if(!p) return;
+  const token = uid() + uid();
+  try{
+    await fb.db.collection("public_proposals").doc(token).set({
+      proposta: p,
+      criadoEm: Date.now(),
+      criadoPor: currentUser ? currentUser.uid : "",
+      propostaId: p.id
+    });
+  }catch(e){
+    console.error("publicar", e);
+    toast(erroMsg(e, "gerar o link"));
+    return;
+  }
+  p.publicToken = token;
+  if(p.status === "rascunho") p.status = "enviada";
+  await saveDoc("proposals", p);
+  render();
+  copiarTexto(linkDaProposta(token), "Link gerado e copiado. É só colar no WhatsApp ou no e-mail.");
+}
+function copiarLink(id){
+  const p = state.proposals.find(x=>x.id===id);
+  if(!p || !p.publicToken) return;
+  copiarTexto(linkDaProposta(p.publicToken), "Link copiado.");
+}
+function copiarTexto(texto, msgOk){
+  try{
+    navigator.clipboard.writeText(texto).then(
+      ()=>toast(msgOk),
+      ()=>prompt("Copie o link:", texto)
+    );
+  }catch(e){ prompt("Copie o link:", texto); }
+}
+
+/* ---------- sincroniza aceites feitos pelos clientes ---------- */
+async function sincronizarAceites(){
+  const publicadas = state.proposals.filter(p=>p.publicToken);
+  if(!publicadas.length) return;
+  let mudou = false;
+  for(const p of publicadas){
+    if(p.aceite) continue;
+    try{
+      const snap = await fb.db.collection("public_proposals").doc(p.publicToken).get();
+      if(snap.exists && snap.data().aceite){
+        p.aceite = snap.data().aceite;
+        p.status = "aceita";
+        p.dataAceite = String(p.aceite.em || "").slice(0,10) || new Date().toISOString().slice(0,10);
+        await saveDoc("proposals", p);
+        mudou = true;
+      }
+    }catch(e){ console.error("sync aceite", e); }
+  }
+  if(mudou){ render(); toast("Há propostas aceitas pelo cliente."); }
+}
+function periodLabel(p){ return p==="mensal"?"mês":p==="anual"?"ano":"único"; }
+
+async function duplicateProposal(id){
+  const p = state.proposals.find(x=>x.id===id);
+  if(!p) return;
+  const copy = JSON.parse(JSON.stringify(p));
+  copy.id = uid(); copy.status="rascunho"; copy.dataAceite=null; copy.createdAt=Date.now();
+  copy.dataEmissao = new Date().toISOString().slice(0,10);
+  copy.criadoPor = currentUser ? currentUser.uid : "";
+  copy.criadoPorNome = currentUser ? (currentUser.nome || currentUser.email) : "";
+  state.proposals.push(copy);
+  await saveDoc("proposals", copy);
+  toast("Proposta duplicada como rascunho.");
+  render();
+}
+async function deleteProposal(id){
+  if(!confirm("Excluir esta proposta?")) return;
+  const ok = await removeDoc("proposals", id);
+  if(ok) state.proposals = state.proposals.filter(p=>p.id!==id);
+  render();
+}
+
+function openPreview(id){
+  const p = state.proposals.find(x=>x.id===id);
+  if(!p) return;
+  state.currentPreviewId = id;
+  document.getElementById("overlayTitle").textContent = p.titulo;
+  document.getElementById("overlayFrame").srcdoc = buildProposalHTML(p);
+  document.getElementById("overlay").classList.add("show");
+}
+function closeOverlay(){
+  document.getElementById("overlay").classList.remove("show");
+  state.currentPreviewId = null;
+}
+async function markProposal(status){
+  const p = state.proposals.find(x=>x.id===state.currentPreviewId);
+  if(!p) return;
+  p.status = status;
+  if(status==="aceita") p.dataAceite = new Date().toISOString().slice(0,10);
+  await saveDoc("proposals", p);
+  toast("Status atualizado: " + statusLabel(status));
+  render();
+}
+async function downloadCurrentProposal(){
+  const p = state.proposals.find(x=>x.id===state.currentPreviewId);
+  if(!p) return;
+  const html = buildProposalHTML(p);
+  const nome = "Proposta_Conteq_" + p.clienteSnapshot.nome.replace(/[^a-zA-Z0-9]+/g,"_") + ".html";
+  try{
+    const blob = new Blob([html], {type:"text/html"});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = nome;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }catch(e2){
+    toast("Não foi possível baixar aqui — use “Imprimir / PDF”.");
+  }
+}
+function printCurrentProposal(){
+  const fr = document.getElementById("overlayFrame");
+  try{
+    fr.contentWindow.focus();
+    fr.contentWindow.print();
+  }catch(e){
+    toast("Não foi possível abrir a impressão deste navegador.");
+  }
+}
+
+/* ============================================================
+   GERADOR DO DOCUMENTO HTML DA PROPOSTA (padrão visual Conteq)
+============================================================ */
+
+/* O documento da proposta chama isto quando alguém clica em "Aceitar" dentro da
+   pré-visualização do painel. Aqui é só ensaio: o aceite que vale é o do link. */
+window.conteqRegistrarAceite = function(dados){
+  const frame = document.getElementById("overlayFrame");
+  try{ frame.contentWindow.conteqAceiteFalhou("Esta é a pré-visualização interna. O aceite válido é o que o cliente faz pelo link da proposta."); }catch(e){}
+};
+
+/* ---------- boot ---------- */
+(function init(){
+  if(typeof firebase === "undefined"){ renderSdkMissing(); return; }
+  if(!initFirebase()){ renderAuthConfigMissing(); return; }
+  fb.auth.onAuthStateChanged(async (u)=>{
+    if(!u){ currentUser = null; renderLogin(); return; }
+    renderAuthLoading();
+    let snap;
+    try{
+      snap = await fb.db.collection("users").doc(u.uid).get();
+    }catch(e){
+      console.error("perfil", e);
+      renderSemAcesso(u, "Não foi possível verificar seu acesso. Verifique a conexão e tente novamente.");
+      return;
+    }
+    if(!snap.exists || snap.data().ativo === false){ renderSemAcesso(u); return; }
+    currentUser = Object.assign({uid:u.uid, email:u.email}, snap.data());
+    await loadAll();
+    document.getElementById("authGate").style.display = "none";
+    renderUserFoot();
+    renderNav();
+    render();
+    sincronizarAceites();
+  });
+})();
+</script>
+</body>
+</html>
