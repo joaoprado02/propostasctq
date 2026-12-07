@@ -55,7 +55,18 @@ Como ninguém tem acesso ainda, o primeiro usuário nasce pelo Console:
 O `firebase-config.js` já está preenchido com as chaves do projeto `propostas-ctq`.
 Nada a fazer aqui.
 
-### 6. Publicar na Vercel
+### 6. Publicar na Vercel — automático desde dez/2026
+
+Este repositório está conectado ao projeto `propostas-ctq` na Vercel. Todo commit
+na branch `main` publica sozinho, no mesmo endereço de sempre
+(`propostas-ctq.vercel.app`). Não há build: é site estático.
+
+Os arquivos listados no `.vercelignore` (`LEIA-ME.md` e `firestore.rules`) ficam
+no repositório mas não vão para o site público.
+
+As instruções abaixo valem apenas se um dia a conexão com o Git for desfeita.
+
+#### Publicação manual (só se necessário)
 1. Coloque os três arquivos (`index.html`, `firebase-config.js` e, se quiser,
    este `LEIA-ME.md`) numa pasta só. O `firestore.rules` não precisa ir junto —
    ele já foi publicado no Firebase e não faz parte do site.
