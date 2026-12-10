@@ -1,5 +1,10 @@
 # Conteq CRM — versão Firebase (produção)
 
+> **Desde dez/2026 o painel é um hub com dois módulos: Propostas e Contratos.**
+> Depois do login abre a tela **Início**, com os dois módulos e a lista de propostas
+> aceitas que ainda não têm contrato. O seletor no topo da barra lateral troca de módulo.
+> O gerador de contratos fica em `/contratos/` e usa o mesmo login e a mesma lista de usuários.
+
 App de CRM + gerador de propostas da Conteq Soluções Contábeis, com login,
 banco de dados próprio (Firestore) e papéis de usuário.
 
@@ -152,3 +157,20 @@ Cota diária do Firestore: 50 mil leituras, 20 mil escritas e 1 GiB de
 armazenamento. Para o uso de um escritório contábil, com algumas dezenas de
 propostas por mês, isso não chega perto do teto. Diferente do Supabase, o
 projeto não pausa por inatividade.
+
+## Módulo de contratos (`/contratos/`)
+
+- Os 7 modelos da CONTEQ: Simples Nacional, Lucro Presumido, Lucro Real, Produtor Rural,
+  Empregador Doméstico, Pessoa Física e Departamento Pessoal.
+- **Gerar contrato** numa proposta aceita abre o contrato já com razão social, contato
+  (como representante), e-mail do cliente, município/UF, honorário mensal e dia de
+  vencimento. O regime da proposta escolhe o modelo (Simples, Presumido, Real e Rural);
+  nos outros regimes a pessoa escolhe o tipo.
+- CPF/CNPJ, endereço e dados do representante não existem na proposta: são preenchidos
+  no contrato.
+- Ao baixar o `.docx` de um contrato que veio de proposta, a proposta recebe o campo
+  `contrato` (tipo, data e quem gerou). É isso que move a proposta de "Falta contrato"
+  (amarelo) para "Contrato gerado" (preto). Não exige mudança nas regras do Firestore.
+- Os rascunhos dos contratos e os "Dados da CONTEQ" (WhatsApp, portal) ficam no navegador
+  de quem usa. Os modelos e as instruções de manutenção estão em `contratos/LEIA-ME.md`
+  e `contratos/tools/` (fora do site publicado).

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Conteq · Painel de Propostas</title>
+<title>Conteq · Painel</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -152,6 +152,30 @@ tr:last-child td{border-bottom:none}
 .validade.vencendo{color:#8A6A2E}
 .validade.vencida{color:var(--danger)}
 .validade.aceita{color:var(--success)}
+.validade.falta-contrato{color:var(--black);background:var(--yellow);display:inline-block;padding:1px 7px;border-radius:4px}
+.validade.com-contrato{color:var(--yellow);background:var(--black);display:inline-block;padding:1px 7px;border-radius:4px}
+/* ===== Hub ===== */
+.modswitch{display:flex;background:var(--gray-900);border-radius:9px;padding:3px;gap:3px;margin-top:-10px}
+.modswitch a{flex:1;text-align:center;text-decoration:none;color:var(--gray-200);font-size:.82rem;font-weight:600;padding:8px 6px;border-radius:7px}
+.modswitch a:hover{color:#fff}
+.modswitch a.on{background:var(--yellow);color:var(--black)}
+.hub-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:26px}
+.hub-card{border-radius:14px;padding:26px 26px 22px;display:flex;flex-direction:column;gap:10px;text-decoration:none;cursor:pointer;border:none;text-align:left;font-family:inherit;transition:transform .15s,box-shadow .15s}
+.hub-card:hover{transform:translateY(-2px);box-shadow:0 12px 30px rgba(0,0,0,.14)}
+.hub-card .tag{font-size:.66rem;letter-spacing:.2em;text-transform:uppercase;font-weight:700}
+.hub-card h3{font-size:1.5rem;color:inherit}
+.hub-card p{margin:0;font-size:.88rem;line-height:1.5;opacity:.85}
+.hub-card .nums{display:flex;gap:22px;margin-top:8px;flex-wrap:wrap}
+.hub-card .nums div{font-size:.74rem;opacity:.85}
+.hub-card .nums b{display:block;font-size:1.6rem;line-height:1.1;opacity:1}
+.hub-card .go{margin-top:auto;padding-top:10px;font-weight:700;font-size:.88rem}
+.hub-card.dark{background:var(--black);color:#fff}
+.hub-card.dark .tag,.hub-card.dark .go{color:var(--yellow)}
+.hub-card.yellow{background:var(--yellow);color:var(--black)}
+.todo-row{display:flex;align-items:center;gap:14px;background:#fff;border:1px solid var(--line);border-left:4px solid var(--yellow);border-radius:10px;padding:12px 16px;margin-bottom:8px}
+.todo-row .who{flex:1;min-width:0}
+.todo-row .who b{display:block;font-size:.92rem}
+.todo-row .who span{font-size:.78rem;color:var(--muted)}
 .banner{border-radius:10px;padding:14px 18px;margin-bottom:22px;font-size:.9rem;line-height:1.55}
 .banner b{display:block;margin-bottom:2px}
 .banner-err{background:var(--black);color:var(--yellow)}
@@ -202,7 +226,8 @@ tr:last-child td{border-bottom:none}
   .sidebar nav{flex-direction:row}
   .sidebar .foot{display:none}
   .app-main{padding:24px 18px}
-  .form-grid,.stat-grid{grid-template-columns:1fr}
+  .form-grid,.stat-grid,.hub-grid{grid-template-columns:1fr}
+  .modswitch{margin-top:0;flex-shrink:0}
 }
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -220,7 +245,7 @@ tr:last-child td{border-bottom:none}
         <circle cx="50" cy="50" r="48" fill="#FFFC00"/>
         <polygon points="2,50 86,18 86,82" fill="#020202"/>
       </svg>
-      <div><b>conteq</b><span>Painel de propostas</span></div>
+      <div><b>conteq</b><span>Painel Conteq</span></div>
     </div>
     <div id="authBody"><p class="sub">Carregando…</p></div>
   </div>
@@ -232,7 +257,11 @@ tr:last-child td{border-bottom:none}
       <circle cx="50" cy="50" r="48" fill="#FFFC00"/>
       <polygon points="2,50 86,18 86,82" fill="#020202"/>
     </svg>
-    <div class="word"><b>conteq</b><span>Painel de propostas</span></div>
+    <div class="word"><b>conteq</b><span>Painel Conteq</span></div>
+  </div>
+  <div class="modswitch" role="tablist" aria-label="Módulo">
+    <a href="/" role="tab" class="on" aria-selected="true" onclick="event.preventDefault();goTo('dashboard')">Propostas</a>
+    <a href="/contratos/" role="tab">Contratos</a>
   </div>
   <nav id="navList"></nav>
   <div class="user" id="userFoot"></div>
@@ -444,7 +473,7 @@ const PRICING = {
 };
 
 let state = {
-  tab: "dashboard",
+  tab: "inicio",
   clients: [],
   services: [],
   proposals: [],
@@ -890,7 +919,7 @@ async function sair(){
   try{ await fb.auth.signOut(); }catch(e){}
   currentUser = null;
   state.clients = []; state.services = []; state.proposals = []; state.users = [];
-  state.tab = "dashboard";
+  state.tab = "inicio";
   location.reload();
 }
 function renderUserFoot(){
@@ -922,6 +951,7 @@ function toast(msg){
 
 /* ---------- nav ---------- */
 const NAV = [
+  {id:"inicio", label:"Início", ic:"◈"},
   {id:"dashboard", label:"Dashboard", ic:"⌂"},
   {id:"clientes", label:"Clientes", ic:"◍"},
   {id:"servicos", label:"Serviços", ic:"▤"},
@@ -944,7 +974,8 @@ function goTo(tab){
 function render(){
   const el = document.getElementById("content");
   let html = "";
-  if (state.tab==="dashboard") html = viewDashboard();
+  if (state.tab==="inicio") html = viewInicio();
+  else if (state.tab==="dashboard") html = viewDashboard();
   else if (state.tab==="clientes") html = viewClientes();
   else if (state.tab==="servicos") html = viewServicos();
   else if (state.tab==="nova") html = viewNovaProposta();
@@ -1066,6 +1097,67 @@ async function alternarAtivo(uid){
 /* ============================================================
    DASHBOARD
 ============================================================ */
+/* ============================================================
+   INÍCIO (hub): propostas e contratos
+============================================================ */
+const GRUPO_CONTRATO = {simples:"simples", presumido:"presumido", real:"real", rural:"produtor"};
+function linkContrato(p){
+  if(p.contrato && p.contrato.tipo) return "/contratos/#/" + p.contrato.tipo + "?proposta=" + encodeURIComponent(p.id);
+  const tipo = GRUPO_CONTRATO[(p.plano||{}).grupo] || "";
+  return "/contratos/#/" + tipo + "?proposta=" + encodeURIComponent(p.id);
+}
+function abrirContrato(id){
+  const p = state.proposals.find(x=>x.id===id);
+  if(p) location.href = linkContrato(p);
+}
+function viewInicio(){
+  const ps = state.proposals;
+  const n = s => ps.filter(p=>p.status===s).length;
+  const aceitas = ps.filter(p=>p.status==="aceita");
+  const semContrato = aceitas.filter(p=>!p.contrato).sort((a,b)=>String(b.dataAceite||"").localeCompare(String(a.dataAceite||"")));
+  const comContrato = aceitas.filter(p=>p.contrato).length;
+  const nome = currentUser ? String(currentUser.nome || currentUser.email || "").split(" ")[0] : "";
+  return `
+    <div class="page-head">
+      <div><h2>${nome ? "Olá, " + esc(nome) : "Início"}</h2><p>Escolha onde quer trabalhar.</p></div>
+      <button class="btn btn-ghost" onclick="recarregar()">↻ Atualizar</button>
+    </div>
+    <div class="hub-grid">
+      <button type="button" class="hub-card dark" onclick="goTo('propostas')">
+        <span class="tag">Módulo</span>
+        <h3>Propostas</h3>
+        <p>Clientes, calculadora de honorários, propostas e link de aceite.</p>
+        <div class="nums">
+          <div><b>${n("rascunho")}</b>rascunhos</div>
+          <div><b>${n("enviada")}</b>enviadas</div>
+          <div><b>${aceitas.length}</b>aceitas</div>
+        </div>
+        <span class="go">Abrir propostas →</span>
+      </button>
+      <a class="hub-card yellow" href="/contratos/">
+        <span class="tag">Módulo</span>
+        <h3>Contratos</h3>
+        <p>Os 7 modelos da CONTEQ, preenchidos a partir da proposta aceita.</p>
+        <div class="nums">
+          <div><b>${semContrato.length}</b>aguardando contrato</div>
+          <div><b>${comContrato}</b>contratos gerados</div>
+        </div>
+        <span class="go">Abrir contratos →</span>
+      </a>
+    </div>
+    <div class="card">
+      <h3>Precisa de ação: propostas aceitas sem contrato</h3>
+      ${semContrato.length===0 ? `<div class="empty">Nenhuma pendência. Toda proposta aceita já tem contrato gerado.</div>` :
+        semContrato.slice(0,8).map(p=>`
+          <div class="todo-row">
+            <div class="who"><b>${esc(p.clienteSnapshot.empresaGrupo || p.clienteSnapshot.nome)}</b>
+              <span>${esc((p.plano&&p.plano.regime)||"")}${p.investimento&&p.investimento.valor?" · "+brl(p.investimento.valor):""}${p.dataAceite?" · aceita em "+fmtDate(p.dataAceite):""}</span></div>
+            <button class="btn btn-primary btn-sm" onclick="abrirContrato('${p.id}')">Gerar contrato</button>
+          </div>`).join("") + (semContrato.length>8?`<p class="hint">e mais ${semContrato.length-8} no módulo de contratos.</p>`:"")}
+    </div>
+  `;
+}
+
 function viewDashboard(){
   const total = state.proposals.length;
   const aceitas = state.proposals.filter(p=>p.status==="aceita");
@@ -2042,6 +2134,7 @@ function viewPropostas(){
               <span class="badge badge-${p.status}">${statusLabel(p.status)}</span>
               ${validadeTag(p)}
               ${p.aceite && p.aceite.nome?`<span class="validade aceita">Aceita por ${esc(p.aceite.nome)}</span>`:""}
+              ${p.status==="aceita" ? (p.contrato ? `<span class="validade com-contrato">Contrato gerado</span>` : `<span class="validade falta-contrato">Falta contrato</span>`) : ""}
             </td>
             <td style="white-space:nowrap">
               <button class="btn btn-ghost btn-sm" onclick="openPreview('${p.id}')">Ver</button>
@@ -2050,6 +2143,7 @@ function viewPropostas(){
                 : `<button class="btn btn-primary btn-sm" onclick="publicarProposta('${p.id}')">Gerar link</button>`}
               ${p.status==="rascunho"?`<button class="btn btn-ghost btn-sm" onclick="setStatus('${p.id}','enviada')">Marcar enviada</button>`:""}
               ${p.status==="enviada"?`<button class="btn btn-ghost btn-sm" onclick="setStatus('${p.id}','aceita')">Marcar aceita</button>`:""}
+              ${p.status==="aceita"?`<button class="btn ${p.contrato?'btn-ghost':'btn-primary'} btn-sm" onclick="abrirContrato('${p.id}')">${p.contrato?'Abrir contrato':'Gerar contrato'}</button>`:""}
               <button class="btn btn-ghost btn-sm" onclick="duplicateProposal('${p.id}')">Duplicar</button>
               ${isAdmin()?`<button class="btn btn-danger btn-sm" onclick="deleteProposal('${p.id}')">Excluir</button>`:""}
             </td>
@@ -2228,6 +2322,8 @@ window.conteqRegistrarAceite = function(dados){
     }
     if(!snap.exists || snap.data().ativo === false){ renderSemAcesso(u); return; }
     currentUser = Object.assign({uid:u.uid, email:u.email}, snap.data());
+    const next = new URLSearchParams(location.search).get("next") || "";
+    if(next.indexOf("/contratos/") === 0){ location.replace(next); return; }
     await loadAll();
     document.getElementById("authGate").style.display = "none";
     renderUserFoot();
