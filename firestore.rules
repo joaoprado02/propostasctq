@@ -32,6 +32,15 @@ service cloud.firestore {
       allow create, update, delete: if admin();
     }
 
+    // ---- pedidos de acesso ----
+    // Quem já entrou pode registrar o próprio pedido, e nada além dele.
+    // Só administradores enxergam a fila e dão baixa nela.
+    match /access_requests/{uid} {
+      allow create, update: if request.auth != null && request.auth.uid == uid;
+      allow get: if request.auth != null && (request.auth.uid == uid || admin());
+      allow list, delete: if admin();
+    }
+
     // ---- clientes: equipe cria e edita; só admin exclui ----
     match /clients/{id} {
       allow read: if autorizado();
