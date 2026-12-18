@@ -804,65 +804,6 @@ async function carregarUsuarios(){
     const us = await fb.db.collection("users").get();
     state.users = us.docs.map(d=>Object.assign({uid:d.id}, d.data()));
   }catch(e){ console.error("users load error", e); state.users = []; }
-  try{
-    const rs = await fb.db.collection("access_requests").get();
-    state.accessRequests = rs.docs.map(d=>Object.assign({uid:d.id}, d.data()));
-  }catch(e){ console.error("access requests load error", e); state.accessRequests = []; }
-}
-function pedidosDeAcessoCard(){
-  const pedidos = (state.accessRequests||[]).filter(p=>!(state.users||[]).some(u=>u.uid===p.uid));
-  if(!pedidos.length) return "";
-  return `
-    <div class="card" style="border-color:var(--black)">
-      <h3>Pedidos de acesso <span class="badge badge-enviada">${pedidos.length}</span></h3>
-      <p class="hint" style="margin-bottom:14px">Contas que já entraram com e-mail e senha e estão esperando liberação. Libere apenas quem você reconhece.</p>
-      ${pedidos.map(p=>`
-        <div class="pedido">
-          <div class="pedido-head">
-            <b>${esc(p.email||"—")}</b>
-            <span class="hint">${p.em?fmtDate(new Date(p.em).toISOString().slice(0,10)):"—"}</span>
-          </div>
-          <div class="pedido-acoes">
-            <button class="btn btn-primary btn-sm" onclick="liberarPedido('${p.uid}','comercial')">Liberar como comercial</button>
-            <button class="btn btn-ghost btn-sm" onclick="liberarPedido('${p.uid}','admin')">Liberar como administrador</button>
-            <button class="btn btn-danger btn-sm" onclick="recusarPedido('${p.uid}')">Recusar</button>
-          </div>
-        </div>`).join("")}
-    </div>
-  `;
-}
-async function liberarPedido(uid, role){
-  const p = (state.accessRequests||[]).find(x=>x.uid===uid);
-  if(!p) return;
-  const sugestao = (p.email||"").split("@")[0];
-  const nome = prompt("Nome de quem vai usar esta conta:", sugestao);
-  if(nome === null) return;
-  try{
-    await fb.db.collection("users").doc(uid).set({
-      nome: (nome||"").trim() || p.email || "",
-      email: p.email || "",
-      role,
-      ativo: true,
-      createdAt: Date.now(),
-      criadoPor: currentUser.uid
-    });
-    await fb.db.collection("access_requests").doc(uid).delete();
-    await carregarUsuarios();
-    render();
-    toast("Acesso liberado. A pessoa já pode entrar.");
-  }catch(e){
-    console.error("liberar pedido", e);
-    toast(erroMsg(e, "liberar o acesso"));
-  }
-}
-async function recusarPedido(uid){
-  if(!confirm("Recusar este pedido? A pessoa continua sem acesso e pode pedir de novo.")) return;
-  try{
-    await fb.db.collection("access_requests").doc(uid).delete();
-    await carregarUsuarios();
-    render();
-    toast("Pedido recusado.");
-  }catch(e){ toast(erroMsg(e, "recusar o pedido")); }
 }
 async function recarregar(){
   await loadAll();
@@ -939,32 +880,14 @@ function renderLogin(){
     <div class="auth-msg err" id="authMsg"></div>
   `);
 }
-let authUserPendente = null;
 function renderSemAcesso(u, motivo){
-  authUserPendente = u || (fb.auth && fb.auth.currentUser) || null;
   document.getElementById("authGate").style.display = "flex";
   const email = u && u.email ? u.email : "";
   authHTML(`
-    <h3>Acesso não liberado</h3>
-    <p class="sub">${esc(motivo || "A conta " + email + " entrou, mas ainda não tem permissão neste painel. Envie um pedido: ele aparece na hora para os administradores da Conteq.")}</p>
-    <button class="btn btn-primary" onclick="pedirAcesso()">Pedir acesso</button>
-    <button class="auth-link" onclick="sair()">Sair</button>
-    <div class="auth-msg" id="authMsg"></div>
+    <h3>Acesso desativado</h3>
+    <p class="sub">${esc(motivo || "A conta " + email + " foi desativada por um administrador da Conteq. Fale com quem administra o painel para reativá-la.")}</p>
+    <button class="btn btn-ghost" onclick="sair()">Sair</button>
   `);
-}
-async function pedirAcesso(){
-  const u = authUserPendente || (fb.auth && fb.auth.currentUser);
-  if(!u || !u.uid){ authMsg("Sua sessão expirou. Entre novamente."); return; }
-  try{
-    await fb.db.collection("access_requests").doc(u.uid).set({
-      email: u.email || "",
-      em: Date.now()
-    });
-    authMsg("Pedido enviado. Assim que liberarem, entre de novo com o mesmo e-mail e senha.", "ok");
-  }catch(e){
-    console.error("pedir acesso", e);
-    authMsg("Não foi possível enviar o pedido. Fale direto com o administrador.");
-  }
 }
 function authMsg(texto, tipo){
   const el = document.getElementById("authMsg");
@@ -1087,7 +1010,6 @@ function viewUsuarios(){
       <button class="btn btn-primary" onclick="toggleUserForm()">+ Novo usuário</button>
     </div>
     ${state.userFormOpen ? userFormCard() : ""}
-    ${pedidosDeAcessoCard()}
     <div class="card">
       <h3>Equipe com acesso</h3>
       ${lista.length===0 ? `<div class="empty">Nenhum usuário cadastrado ainda.</div>` :
@@ -2406,16 +2328,20 @@ window.conteqRegistrarAceite = function(dados){
   fb.auth.onAuthStateChanged(async (u)=>{
     if(!u){ currentUser = null; renderLogin(); return; }
     renderAuthLoading();
-    let snap;
+    // Quem tem login, entra. O registro em "users" guarda nome e perfil;
+    // a única coisa que barra alguém é estar explicitamente desativado.
+    let perfil = null;
     try{
-      snap = await fb.db.collection("users").doc(u.uid).get();
+      const snap = await fb.db.collection("users").doc(u.uid).get();
+      if(snap.exists) perfil = snap.data();
     }catch(e){
       console.error("perfil", e);
-      renderSemAcesso(u, "Não foi possível verificar seu acesso. Verifique a conexão e tente novamente.");
-      return;
     }
-    if(!snap.exists || snap.data().ativo === false){ renderSemAcesso(u); return; }
-    currentUser = Object.assign({uid:u.uid, email:u.email}, snap.data());
+    if(perfil && perfil.ativo === false){ renderSemAcesso(u); return; }
+    currentUser = Object.assign(
+      {uid:u.uid, email:u.email, nome:(u.email||"").split("@")[0], role:"admin"},
+      perfil || {}
+    );
     const next = new URLSearchParams(location.search).get("next") || "";
     if(next.indexOf("/contratos/") === 0){ location.replace(next); return; }
     await loadAll();
